@@ -35,7 +35,7 @@ svg text{font-size:11px;fill:#888}
 .login button,.btn{background:var(--red);color:#fff;border:0;border-radius:20px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
 .err{color:var(--red);min-height:18px}.load{opacity:.5;pointer-events:none}
 .tag{display:inline-block;background:#f2f2f2;border-radius:8px;padding:0 6px;font-size:11.5px;color:#555}
-.empty{color:var(--mut);padding:8px 0}
+.empty{color:var(--mut);padding:8px 0}.msg{margin:0 0 10px;color:#555;font-weight:600}.msg.err{color:var(--red);background:#fdecea;padding:8px 10px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -56,7 +56,7 @@ svg text{font-size:11px;fill:#888}
     <button data-p="thisyear">Năm nay</button><button data-p="custom">Tùy chọn</button>
     <span class="custom" id="custom">Từ <input type="date" id="f"> đến <input type="date" id="t"> <button id="apply" class="on">Xem</button></span>
   </div>
-  <p class="range" id="range"></p>
+  <p class="range" id="range"></p><p id="msg" class="msg"></p>
   <div class="kpis" id="kpis"></div>
   <div class="card"><h3 id="chartTitle">Lượt xem theo ngày</h3><div id="chart"></div></div>
   <div class="grid2">
@@ -101,9 +101,10 @@ function range(p){
 }
 function load(from,to){
   $('app').classList.add('load');
-  google.script.run.withSuccessHandler(function(r){$('app').classList.remove('load');render(r)})
+  $('msg').textContent='Đang tải dữ liệu…';$('msg').className='msg';
+  google.script.run.withSuccessHandler(function(r){$('app').classList.remove('load');try{if(typeof r==='string')r=JSON.parse(r);render(r);$('msg').textContent=''}catch(x){$('msg').textContent='Lỗi hiển thị: '+x.message;$('msg').className='msg err'}})
    .withFailureHandler(function(e){$('app').classList.remove('load');
-     if(/mật khẩu/i.test(e.message)){logout();$('lerr').textContent='Sai mật khẩu'}else alert('Lỗi tải dữ liệu: '+e.message)})
+     var m=(e&&e.message)||String(e);if(/mật khẩu/i.test(m)){logout();$('lerr').textContent='Sai mật khẩu'}else{$('msg').textContent='Lỗi tải dữ liệu: '+m;$('msg').className='msg err'}})
    .getStats(KEY,from,to);
 }
 function choose(p){
