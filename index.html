@@ -1677,6 +1677,7 @@ document.getElementById('online').textContent=12+Math.floor(Math.random()*10);
 </script>
 <script src="/js/quickorder.js" defer></script>
 <script src="/js/chatbot.js" defer></script>
+<script src="/js/stats.js" defer></script>
 <!--NA-JS--><script>(function(){document.querySelectorAll(".near-areas .na-grid").forEach(function(g){var c=[].slice.call(g.children),st=+g.dataset.step,shown=st,btn=g.nextElementSibling;function upd(){c.forEach(function(x,i){x.classList.toggle("na-hide",i>=shown)});btn.style.display=shown>=c.length?"none":""}btn.onclick=function(){shown+=st;upd()};upd()});fetch("/tools/articles.json").then(function(r){return r.json()}).then(function(a){var s={};a.forEach(function(x){s[x.slug]=1});document.querySelectorAll(".na-art").forEach(function(l){if(s[l.dataset.slug]){l.href="/tin-tuc/"+l.dataset.slug+".html";l.removeAttribute("target");l.textContent="Xem bài"}})}).catch(function(){})})();</script><!--NA-JS-END-->
 </body>
 </html>
