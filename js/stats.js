@@ -2,7 +2,7 @@
    Không thu thập tên, số điện thoại hay IP. Tắt đo trên máy của mình: mở eyevina.com/?notrack=1 (bật lại: ?notrack=0). */
 (function(){
 'use strict';
-var STATS_ENDPOINT='';   // URL ứng dụng web Apps Script (…/exec)
+var STATS_ENDPOINT='https://script.google.com/macros/s/AKfycbxTgxZk3IvGcR2mNrN2-H0xThJ_K7J8im2hn0Zlg46aNKXEXyOfP5LSZ7r1etRogrnY2g/exec';   // URL ứng dụng web Apps Script (…/exec)
 if(!STATS_ENDPOINT)return;
 try{
   var L=window.localStorage,S=window.sessionStorage,q=new URLSearchParams(location.search);
