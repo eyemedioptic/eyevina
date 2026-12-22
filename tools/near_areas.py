@@ -19,9 +19,9 @@ def card(name,region):
     return (f'<div class="na-card"><h3>Shop Lens {name}</h3><p class="na-tel">📞 <a href="tel:0989666559">0989 666 559</a></p>{a}'
             f'<div class="na-btn"><a class="na-b na-call" href="tel:0989666559">Gọi</a>{b2}</div></div>')
 html=('<!--NEAR-AREAS-START-->\n<div class="near-areas" id="shop-lens-khu-vuc">'
- '<h3 class="na-h">Shop Lens Hà Nội theo quận, huyện</h3><div class="na-grid" data-step="8">'+''.join(card(n,'hn') for n in HN)+'</div>'
+ '<h3 class="na-h">Shop Lens Hà Nội theo quận, huyện</h3><div class="na-grid" data-step="4">'+''.join(card(n,'hn') for n in HN)+'</div>'
  '<button type="button" class="na-more">Xem thêm khu vực</button>'
- '<h3 class="na-h">Shop Lens các tỉnh phía Bắc</h3><div class="na-grid" data-step="8">'+''.join(card(n,'pv') for n in PV)+'</div>'
+ '<h3 class="na-h">Shop Lens các tỉnh phía Bắc</h3><div class="na-grid" data-step="4">'+''.join(card(n,'pv') for n in PV)+'</div>'
  '<button type="button" class="na-more">Xem thêm tỉnh</button>'
  '<p class="na-join">🤝 <b>Tìm đại lý hợp tác bán kính áp tròng</b> tại các quận, huyện Hà Nội và tỉnh phía Bắc. Liên hệ hotline/Zalo <a href="tel:0989666559">0989 666 559</a> để nhận chính sách <strong>kính áp tròng sỉ</strong>.</p>'
  '</div>\n<!--NEAR-AREAS-END-->')
