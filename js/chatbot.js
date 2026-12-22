@@ -184,6 +184,7 @@ function open(){hideTease();ss('eyevina_chat_seen','1');if(!win)build();else win
   if(window.matchMedia('(min-width:700px)').matches)setTimeout(function(){win.querySelector('input').focus()},50)}
 function close(){if(win)win.style.display='none'}
 btn.onclick=function(){(win&&win.style.display!=='none')?close():open()};
+window.openChat=open;
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 
 /* "Nhân viên tư vấn" → Zalo */
