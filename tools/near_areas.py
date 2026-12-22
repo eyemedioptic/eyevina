@@ -14,7 +14,7 @@ def card(name,region):
         addr,maps=REAL[name]; a=f'<p class="na-addr">📍 {addr} <span class="na-tag">Cửa hàng</span></p>'
         b2=f'<a class="na-b" href="{maps}" target="_blank" rel="noopener">Chỉ đường</a>'
     else:
-        a='<p class="na-addr">📍 Tìm đại lý hợp tác bán kính áp tròng</p>'
+        a='<p class="na-addr">Dành cho khách cần shop lens gần đây hoặc mắt kính gần đây để mua kính áp tròng và nước ngâm lens.</p>'
         b2=f'<a class="na-b na-art" data-slug="{s}" href="{"/tin-tuc/"+s+".html" if pub else "https://zalo.me/0989666559"}"{"" if pub else " target=\"_blank\" rel=\"noopener\""}>{"Xem bài" if pub else "Nhắn Zalo"}</a>'
     return (f'<div class="na-card"><h3>Shop Lens {name}</h3><p class="na-tel">📞 <a href="tel:0989666559">0989 666 559</a></p>{a}'
             f'<div class="na-btn"><a class="na-b na-call" href="tel:0989666559">Gọi</a>{b2}</div></div>')
