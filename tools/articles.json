@@ -1,5 +1,33 @@
 [
  {
+  "slug": "eyevina-dia-chi-moi-169-minh-khai-hai-ba-trung",
+  "date": "2028-08-26",
+  "title": "EYEVINA có thêm địa chỉ mới tại 169 Minh Khai, Hai Bà Trưng",
+  "topic": "Tin cửa hàng",
+  "keywords": [
+   "EYEVINA",
+   "169 Minh Khai",
+   "Hai Bà Trưng",
+   "kính áp tròng",
+   "nước ngâm lens"
+  ],
+  "type": "tin-cua-hang"
+ },
+ {
+  "slug": "tru-so-eyevina-doi-ve-169-16-nghia-lo-yen-nghia-ha-dong",
+  "date": "2026-12-23",
+  "title": "Trụ sở EYEVINA dời về 169/16 Nghĩa Lộ, Yên Nghĩa, Hà Đông",
+  "topic": "Tin cửa hàng",
+  "keywords": [
+   "trụ sở EYEVINA",
+   "169/16 Nghĩa Lộ",
+   "Yên Nghĩa",
+   "Hà Đông",
+   "kính áp tròng"
+  ],
+  "type": "tin-cua-hang"
+ },
+ {
   "slug": "shop-lens-hai-phong",
   "date": "2026-12-22",
   "title": "Shop lens Hải Phòng: mua kính áp tròng, nước ngâm lens | EYE VINA",
@@ -448,5 +476,32 @@
    "lens cận loạn Hà Nội",
    "kính áp tròng sỉ"
   ]
+ },
+ {
+  "slug": "eyevina-dia-chi-moi-381-5-nguyen-khang-cau-giay",
+  "date": "2016-12-26",
+  "title": "EYEVINA có thêm địa chỉ mới tại 381/5 Nguyễn Khang, Cầu Giấy",
+  "topic": "Tin cửa hàng",
+  "keywords": [
+   "EYEVINA địa chỉ mới",
+   "381/5 Nguyễn Khang",
+   "shop lens Cầu Giấy",
+   "cửa hàng kính mắt Cầu Giấy"
+  ],
+  "type": "tin-cua-hang"
+ },
+ {
+  "slug": "eyevina-khai-truong-cua-hang-dau-tien-10-nguyen-khang-cau-giay",
+  "date": "2011-11-11",
+  "title": "EYEVINA khai trương cửa hàng đầu tiên tại 10 Nguyễn Khang",
+  "topic": "Tin cửa hàng",
+  "keywords": [
+   "EYEVINA khai trương",
+   "cửa hàng kính mắt Cầu Giấy",
+   "Nguyễn Khang",
+   "kính áp tròng Cầu Giấy",
+   "cắt kính cận Cầu Giấy"
+  ],
+  "type": "tin-cua-hang"
  }
 ]

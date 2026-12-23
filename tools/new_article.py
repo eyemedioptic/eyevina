@@ -5,6 +5,8 @@ EYE VINA – đăng 1 bài viết tin tức lên website tĩnh eyevina.com.
 Cách dùng (chạy ở thư mục gốc repo):
     python3 tools/new_article.py tools/drafts/<slug>.json            # kiểm tra + tạo bài
     python3 tools/new_article.py tools/drafts/<slug>.json --check    # chỉ kiểm tra, không ghi
+    python3 tools/new_article.py tools/drafts/<slug>.json --news     # tin cửa hàng ngắn (≥ 250 từ),
+                                     # chèn vào danh sách theo đúng thứ tự ngày, đánh dấu type "tin-cua-hang"
 
 File JSON của bài (xem tools/WRITING-GUIDE.md):
 {
@@ -81,8 +83,9 @@ def validate(a):
     if len(h2) < 4:
         die('cần ít nhất 4 thẻ <h2>')
     words = len(plain(body).split())
-    if words < 900:
-        die(f'bài quá ngắn: {words} từ (cần ≥ 900)')
+    need_w = 250 if '--news' in sys.argv else 900
+    if words < need_w:
+        die(f'bài quá ngắn: {words} từ (cần ≥ {need_w})')
     for link in set(re.findall(r'href="(/san-pham/[^"#?]+)"', body)):
         if not os.path.exists(P(link.lstrip('/'))):
             die('link sản phẩm không tồn tại: ' + link)
@@ -221,13 +224,24 @@ def item_html(a, thumb, hidden=False):
       </article>'''
 
 
+def _dkey(it):
+    m = re.search(r'<time class="date">(\d{2})/(\d{2})/(\d{4})</time>', it)
+    return m.group(3) + m.group(2) + m.group(1) if m else '00000000'
+
+
 def add_to_list(path, list_id, more_id, show, a, thumb, total_re=None):
     s = read(path)
     open_tag = f'<div class="news-list" id="{list_id}">'
     i = s.index(open_tag) + len(open_tag)
     j = s.index('\n    </div>', i)
-    inner = item_html(a, thumb) + '\n' + s[i:j].lstrip('\n')
-    items = re.findall(r'      <article class="news-item".*?</article>', inner, re.S)
+    new = item_html(a, thumb)
+    old = re.findall(r'      <article class="news-item".*?</article>', s[i:j], re.S)
+    pos = 0
+    if '--news' in sys.argv:                       # chèn theo ngày (mới nhất trên cùng)
+        k = a['date'].replace('-', '')
+        while pos < len(old) and _dkey(old[pos]) >= k:
+            pos += 1
+    items = old[:pos] + [new] + old[pos:]
     fixed = []
     for k, it in enumerate(items):
         it = re.sub(r'<article class="news-item"( hidden)?>', '<article class="news-item"' + (' hidden' if k >= show else '') + '>', it, count=1)
@@ -244,7 +258,7 @@ def add_to_list(path, list_id, more_id, show, a, thumb, total_re=None):
             for node in g.get('@graph', []):
                 if node.get('@type') == 'ItemList':
                     el = node['itemListElement']
-                    el.insert(0, {"@type": "ListItem", "position": 1, "url": f'{SITE}tin-tuc/{a["slug"]}.html', "name": a['card_title']})
+                    el.insert(min(pos, len(el)), {"@type": "ListItem", "position": 1, "url": f'{SITE}tin-tuc/{a["slug"]}.html', "name": a['card_title']})
                     for n, x in enumerate(el):
                         x['position'] = n + 1
             s = s[:m.start(1)] + json.dumps(g, ensure_ascii=False) + s[m.end(1):]
@@ -277,7 +291,15 @@ def main():
     n2 = add_to_list('index.html', 'newsHome', 'newsHomeMore', 4, a, imgs['thumb'][0])
     add_sitemap(a, imgs['cover'][0])
     reg = json.load(open(P('tools/articles.json'), encoding='utf-8'))
-    reg.insert(0, {"slug": a['slug'], "date": a['date'], "title": a['title'], "topic": a.get('topic', ''), "keywords": a['keywords']})
+    entry = {"slug": a['slug'], "date": a['date'], "title": a['title'], "topic": a.get('topic', ''), "keywords": a['keywords']}
+    if '--news' in sys.argv:
+        entry['type'] = 'tin-cua-hang'
+        k = 0
+        while k < len(reg) and reg[k]['date'] >= a['date']:
+            k += 1
+        reg.insert(k, entry)
+    else:
+        reg.insert(0, entry)
     json.dump(reg, open(P('tools/articles.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'ĐÃ TẠO: tin-tuc/{a["slug"]}.html | tin-tuc.html {n1} bài | trang chủ {n2} tin | sitemap + articles.json đã cập nhật')
     print(f'URL: {SITE}tin-tuc/{a["slug"]}.html')
