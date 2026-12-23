@@ -76,7 +76,7 @@
   </url>
   <url>
     <loc>https://eyevina.com/tin-tuc.html</loc>
-    <lastmod>2020-12-26</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image><image:loc>https://eyevina.com/images/news/mua-lens-can-uy-tin-o-ha-noi-eyevina.jpg</image:loc></image:image>
@@ -828,5 +828,12 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image><image:loc>https://eyevina.com/images/news/tru-so-eyevina-doi-ve-169-16-nghia-lo-yen-nghia-ha-dong-cover.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://eyevina.com/tin-tuc/shop-lens-thai-nguyen.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://eyevina.com/images/news/shop-lens-thai-nguyen-cover.jpg</image:loc></image:image>
   </url>
 </urlset>
