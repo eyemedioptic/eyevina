@@ -1,33 +1,5 @@
 [
  {
-  "slug": "eyevina-dia-chi-moi-169-minh-khai-hai-ba-trung",
-  "date": "2028-08-26",
-  "title": "EYEVINA có thêm địa chỉ mới tại 169 Minh Khai, Hai Bà Trưng",
-  "topic": "Tin cửa hàng",
-  "keywords": [
-   "EYEVINA",
-   "169 Minh Khai",
-   "Hai Bà Trưng",
-   "kính áp tròng",
-   "nước ngâm lens"
-  ],
-  "type": "tin-cua-hang"
- },
- {
-  "slug": "tru-so-eyevina-doi-ve-169-16-nghia-lo-yen-nghia-ha-dong",
-  "date": "2026-12-23",
-  "title": "Trụ sở EYEVINA dời về 169/16 Nghĩa Lộ, Yên Nghĩa, Hà Đông",
-  "topic": "Tin cửa hàng",
-  "keywords": [
-   "trụ sở EYEVINA",
-   "169/16 Nghĩa Lộ",
-   "Yên Nghĩa",
-   "Hà Đông",
-   "kính áp tròng"
-  ],
-  "type": "tin-cua-hang"
- },
- {
   "slug": "shop-lens-hai-phong",
   "date": "2026-12-22",
   "title": "Shop lens Hải Phòng: mua kính áp tròng, nước ngâm lens | EYE VINA",
@@ -476,6 +448,34 @@
    "lens cận loạn Hà Nội",
    "kính áp tròng sỉ"
   ]
+ },
+ {
+  "slug": "tru-so-eyevina-doi-ve-169-16-nghia-lo-yen-nghia-ha-dong",
+  "date": "2020-12-26",
+  "title": "Trụ sở EYEVINA dời về 169/16 Nghĩa Lộ, Yên Nghĩa, Hà Đông",
+  "topic": "Tin cửa hàng",
+  "keywords": [
+   "trụ sở EYEVINA",
+   "169/16 Nghĩa Lộ",
+   "Yên Nghĩa",
+   "Hà Đông",
+   "kính áp tròng"
+  ],
+  "type": "tin-cua-hang"
+ },
+ {
+  "slug": "eyevina-dia-chi-moi-169-minh-khai-hai-ba-trung",
+  "date": "2018-08-26",
+  "title": "EYEVINA có thêm địa chỉ mới tại 169 Minh Khai, Hai Bà Trưng",
+  "topic": "Tin cửa hàng",
+  "keywords": [
+   "EYEVINA",
+   "169 Minh Khai",
+   "Hai Bà Trưng",
+   "kính áp tròng",
+   "nước ngâm lens"
+  ],
+  "type": "tin-cua-hang"
  },
  {
   "slug": "eyevina-dia-chi-moi-381-5-nguyen-khang-cau-giay",
