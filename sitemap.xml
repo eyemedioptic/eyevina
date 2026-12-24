@@ -843,4 +843,11 @@
     <priority>0.8</priority>
     <image:image><image:loc>https://eyevina.com/images/news/shop-lens-phu-tho-cover.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://eyevina.com/tin-tuc/eyevina-coming-soon-tan-trang-co-so-vat-chat.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://eyevina.com/images/news/eyevina-coming-soon-tan-trang-co-so-vat-chat-cover.jpg</image:loc></image:image>
+  </url>
 </urlset>
