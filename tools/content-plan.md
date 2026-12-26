@@ -53,7 +53,7 @@ Từ khóa nền (rải tự nhiên, không nhồi): kính áp tròng Hà Nội 
 | 38 | [ ] | [Tỉnh lân cận] Mua lens, kính áp tròng, nước ngâm lens ở Quảng Ninh – đặt qua Zalo, giao miền Bắc | shop lens Quảng Ninh, kính áp tròng Quảng Ninh, mua lens Quảng Ninh, nước ngâm lens Quảng Ninh | Lens cận + lens màu bán chạy + Nước ngâm lens / X2 Solution | shop-lens-quang-ninh |
 | 39 | [ ] | [Tỉnh lân cận] Mua lens, kính áp tròng, nước ngâm lens ở Lạng Sơn – đặt qua Zalo, giao miền Bắc | shop lens Lạng Sơn, kính áp tròng Lạng Sơn, mua lens Lạng Sơn, nước ngâm lens Lạng Sơn | Lens cận + lens màu bán chạy + Nước ngâm lens / X2 Solution | shop-lens-lang-son |
 | 40 | [ ] | [Tỉnh lân cận] Mua lens, kính áp tròng, nước ngâm lens ở Tuyên Quang – đặt qua Zalo, giao miền Bắc | shop lens Tuyên Quang, kính áp tròng Tuyên Quang, mua lens Tuyên Quang, nước ngâm lens Tuyên Quang | Lens cận + lens màu bán chạy + Nước ngâm lens / X2 Solution | shop-lens-tuyen-quang |
-| 41 | [ ] | Lens cận loạn là gì, ai nên dùng, cách đọc độ loạn & trục | lens cận loạn Hà Nội, kính áp tròng loạn thị | Lens cận loạn | – |
+| 41 | [x] 2026-12-26 lens-can-lens-can-loan | Lens cận loạn là gì, ai nên dùng, cách đọc độ loạn & trục | lens cận loạn Hà Nội, kính áp tròng loạn thị | Lens cận loạn | – |
 | 42 | [ ] | Kính áp tròng 1 ngày: khi nào nên dùng, ưu nhược điểm | kính áp tròng 1 ngày, lens 1 ngày Hà Nội | Lens chụp ảnh cưới, sự kiện | – |
 | 43 | [ ] | Lens 3 tháng hay 6 tháng – chọn loại nào tiết kiệm, an toàn | lens 3 tháng, lens 6 tháng, kính áp tròng 6 tháng | Clear Lens 3th, Clear Lens 6th, Lens clear 12h | – |
 | 44 | [ ] | Hướng dẫn đeo và tháo lens cho người mới bắt đầu | cách đeo lens, cách tháo kính áp tròng | Khay đựng, nước ngâm | – |

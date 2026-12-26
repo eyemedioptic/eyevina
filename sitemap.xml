@@ -864,4 +864,11 @@
     <priority>0.8</priority>
     <image:image><image:loc>https://eyevina.com/images/news/shop-lens-nam-dinh-cover.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://eyevina.com/tin-tuc/lens-can-lens-can-loan.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://eyevina.com/images/news/lens-can-lens-can-loan-cover.jpg</image:loc></image:image>
+  </url>
 </urlset>
