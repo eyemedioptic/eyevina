@@ -3,6 +3,7 @@ User-agent: *
 Allow: /
 Disallow: /apps-script/
 Disallow: /tools/
+Disallow: /thong-ke.html
 Disallow: /404.html
 
 Sitemap: https://eyevina.com/sitemap.xml

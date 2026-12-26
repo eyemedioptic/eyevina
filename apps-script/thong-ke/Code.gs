@@ -12,7 +12,8 @@
  *     – Thực thi với tư cách: Tôi   – Người có quyền truy cập: Bất kỳ ai
  *     › Triển khai › cấp quyền › sao chép URL ứng dụng web (…/exec).
  *  6. Gửi URL đó để gắn vào web (biến STATS_ENDPOINT trong js/stats.js).
- *  Xem báo cáo: mở URL …/exec trên trình duyệt, nhập mật khẩu.
+ *  Xem báo cáo: https://eyevina.com/thong-ke.html (không có dòng thông báo của Google)
+ *  hoặc mở URL …/exec, nhập mật khẩu.
  *  Sửa code sau này: Triển khai › Quản lý triển khai › ✏️ › Phiên bản mới (giữ nguyên URL).
  */
 
@@ -41,6 +42,10 @@ const cut_ = (v, n) => String(v == null ? '' : v).slice(0, n);
 function doPost(e) {
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.action === 'stats') {                       // trang báo cáo trên eyevina.com/thong-ke.html gọi vào
+      if (String(d.key || '').trim() !== String(MAT_KHAU).trim()) return out_({ ok: false, error: 'Sai mật khẩu' });
+      return out_({ ok: true, data: stats_(String(d.from), String(d.to)) });
+    }
     if (!d.p || d.bot) return out_({ ok: false });
     const now = new Date();
     sheet_().appendRow([
