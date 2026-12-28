@@ -401,6 +401,7 @@ body.mpos .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <a href="#hop-thu" data-r="hop-thu" data-perm="hop_thu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14h5"/></svg>Chát đa kênh</a>
     <a href="#dat-lich" data-r="dat-lich" data-perm="khach_hang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Đơn &amp; lịch hẹn</a>
     <a href="#bao-cao" data-mob data-r="bao-cao" data-perm="bao_cao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Báo cáo</a>
+    <a href="#thong-ke-web" data-r="thong-ke-web" data-perm="bao_cao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Thống kê web</a>
     <a href="#nhan-vien" data-r="nhan-vien" data-perm="quan_tri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/><path d="M17 3l2 2 3-3"/></svg>Nhân viên</a>
     <a href="#hop-dong" data-r="hop-dong" data-perm="quan_tri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/></svg>Hợp đồng</a>
     <a href="#them" data-mob data-r="them" class="mobonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Thêm tiện ích</a>
@@ -685,7 +686,7 @@ function stockPill(p){
 const validOrders=()=>ords().filter(o=>o.status==='done');
 
 /* ============ Router ============ */
-const ROUTES={'them':viewMore,'so-quy':viewCash,'nhan-vien':viewStaff,'tong-quan':viewDashboard,'ban-hang':viewPOS,'don-hang':viewOrders,'san-pham':viewProducts,'kho':viewStock,'khach-hang':viewCustomers,'dat-lich':viewBookings,'hop-thu':viewInbox,'bao-cao':viewReports,'hop-dong':viewContracts};
+const ROUTES={'them':viewMore,'so-quy':viewCash,'nhan-vien':viewStaff,'tong-quan':viewDashboard,'ban-hang':viewPOS,'don-hang':viewOrders,'san-pham':viewProducts,'kho':viewStock,'khach-hang':viewCustomers,'dat-lich':viewBookings,'hop-thu':viewInbox,'bao-cao':viewReports,'hop-dong':viewContracts,'thong-ke-web':viewWebStats};
 function route(){
   if(SERVER&&!ME){showLogin();return}
   const r=(location.hash||'').slice(1);let key=ROUTES[r]?r:defaultRoute();
@@ -5808,7 +5809,7 @@ function viewMore(el){
       ['cash',can('quan_tri')?'Bảng lương nhân viên':'Lương của tôi',()=>payroll(),SERVER&&ME],
       ['doc','Quy chế lương thưởng',()=>payDoc(),SERVER&&ME],
       ['chart','KPI doanh thu mục tiêu',()=>kpiTargets(),SERVER&&ME&&(can('quan_tri')||ME.role==='quan_ly')],
-      ['chart','Thống kê truy cập web','/thong-ke.html',!SERVER||can('bao_cao')]]],
+      ['chart','Thống kê truy cập web',()=>goTo('thong-ke-web'),can('bao_cao')]]],
     ['Hệ thống',[
       ['staff','Nhân viên và chi nhánh',()=>goTo('nhan-vien'),can('quan_tri')],
       ['doc','Hợp đồng mua bán, ký gửi',()=>goTo('hop-dong'),can('quan_tri')],
@@ -5836,6 +5837,14 @@ function viewMore(el){
   bindAtt(el);
   const bs=$('#brSel',el);bs&&(bs.onchange=()=>setBranch(bs.value));
   $('#mq',el).oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('.more-grp',el).forEach(g=>{let any=0;$$('.more-row',g).forEach(r=>{const v=!q||r.dataset.k.includes(q);r.hidden=!v;any+=v});g.hidden=!any})};
+}
+/* Thống kê truy cập eyevina.com: máy chủ đọc thẳng Sheet thống kê, dùng quyền Báo cáo của tài khoản đang đăng nhập (không cần mật khẩu riêng) */
+window.webStatsApi=(from,to)=>api('posWebStats',{from,to}).catch(e=>{throw /Yêu cầu không hợp lệ/.test(e.message)?new Error('Máy chủ chưa có chức năng này. Dán bản Code.gs mới vào Apps Script rồi Triển khai › Quản lý triển khai › Phiên bản mới.'):e});
+function viewWebStats(el){window.scrollTo(0,0);
+  el.innerHTML='<div class="head"><h1>Thống kê truy cập web</h1><span class="grow"></span><button class="btn" id="wsRe">Tải lại</button></div><iframe id="wsIf" src="/app/thong-ke-web.html" title="Thống kê truy cập eyevina.com" style="width:100%;height:70vh;border:0;display:block;background:transparent"></iframe>';
+  const f=$('#wsIf',el);
+  f.onload=()=>{const d=f.contentDocument;if(!d||!d.body)return;const fit=()=>{f.style.height=Math.max(300,d.body.scrollHeight+4)+'px'};fit();new f.contentWindow.ResizeObserver(fit).observe(d.body)};
+  $('#wsRe',el).onclick=()=>f.contentWindow.location.reload();
 }
 /* Cài đặt kết nối SPX: mã lưu ở máy chủ Apps Script (Script Properties), app chỉ hiện 4 ký tự cuối */
 async function spxForm(){
