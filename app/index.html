@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1d1d1d">
-<link rel="icon" href="/app/icon-192.png">
-<link rel="manifest" href="/app/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
+<link rel="icon" href="/app/icon-192.png?v=2">
+<link rel="manifest" href="/app/manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Eyevina">
@@ -5350,7 +5350,7 @@ async function installApp(){
   const ios=isIOS(),inApp=/FBAN|FBAV|Zalo|Instagram|Line\//i.test(navigator.userAgent);
   const step=(n,t)=>`<div style="display:flex;gap:10px;align-items:flex-start"><span class="pill neu" style="min-width:24px;text-align:center">${n}</span><div>${t}</div></div>`;
   modal(`<h2>Cài Eyevina lên màn hình chính</h2>
-    <div style="display:flex;gap:12px;align-items:center"><img src="/app/icon-192.png" alt="" width="56" height="56" style="border-radius:12px;border:1px solid var(--line)"><div class="small muted">Cài xong, biểu tượng Eyevina nằm trên màn hình điện thoại, mở lên dùng toàn màn hình như một ứng dụng. Tài khoản và dữ liệu vẫn như trên web.</div></div>
+    <div style="display:flex;gap:12px;align-items:center"><img src="/app/icon-192.png?v=2" alt="" width="56" height="56" style="border-radius:12px;border:1px solid var(--line)"><div class="small muted">Cài xong, biểu tượng Eyevina nằm trên màn hình điện thoại, mở lên dùng toàn màn hình như một ứng dụng. Tài khoản và dữ liệu vẫn như trên web.</div></div>
     ${inApp?`<div class="banner" style="margin:0">Bạn đang mở trong Facebook hoặc Zalo. Hãy bấm nút ⋯ ở góc trên, chọn <b>Mở bằng trình duyệt</b> (Safari trên iPhone, Chrome trên Android) rồi làm theo hướng dẫn dưới đây.</div>`:''}
     ${ios?`<h3 style="margin:4px 0 0">iPhone, iPad (Safari)</h3>
       ${step(1,'Mở <b>eyevina.com/app</b> bằng <b>Safari</b>.')}
