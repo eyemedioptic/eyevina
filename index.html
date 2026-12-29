@@ -191,6 +191,11 @@ section{padding:35px 0}
 .about{background:var(--gray)}
 .about .inner{display:grid;grid-template-columns:1fr 1.3fr;gap:35px;align-items:center}
 .about .inner img{border-radius:8px}
+.about-gal{margin:0;min-width:0}.about-gal .ag-track{position:relative;aspect-ratio:3/2;border-radius:10px;overflow:hidden;background:#eee}
+.about-gal .ag-track img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s;border-radius:0}
+.about-gal .ag-track img.on{opacity:1}.about-gal .ag-dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.about-gal .ag-dots button{width:10px;height:10px;border-radius:50%;border:0;background:#ccc;padding:0;cursor:pointer}.about-gal .ag-dots button.on{background:var(--red)}
+.about-gal figcaption{text-align:center;font-size:12.5px;color:#888;margin-top:4px}
 .about h3{font-family:"Be Vietnam Pro",Arial,sans-serif;font-weight:600;font-size:22px;margin:14px 0 6px;color:#222}
 .about p{margin-bottom:8px;color:#444;text-align:justify}
 .about .lead{font-size:18px;color:var(--brown);font-weight:700}
@@ -1432,7 +1437,7 @@ section{padding:35px 0}
   <div class="container">
     <div class="title-h2"><h2>Giới thiệu</h2></div>
     <div class="inner">
-      <img data-img="b2" src="" alt="EYE VINA - đơn vị cung cấp kính áp tròng hàng đầu">
+      <figure class="about-gal" id="aboutGal"><div class="ag-track"><img src="/images/news/eyevina-coming-soon-mat-tien.jpg" alt="Mặt tiền cửa hàng kính mắt, kính áp tròng EYEVINA" width="1200" height="800" loading="lazy" class=on><img src="/images/news/eyevina-coming-soon-khu-trung-bay.jpg" alt="Khu trưng bày gọng kính, kính áp tròng EYEVINA" width="1200" height="675" loading="lazy"><img src="/images/news/eyevina-coming-soon-phong-do-mat.jpg" alt="Khu tư vấn và thiết bị kính mắt EYEVINA" width="1200" height="675" loading="lazy"></div><div class="ag-dots"><button type="button" aria-label="Ảnh 1" class=on></button><button type="button" aria-label="Ảnh 2"></button><button type="button" aria-label="Ảnh 3"></button></div><figcaption>Không gian EYEVINA (hình ảnh phối cảnh)</figcaption></figure>
       <div>
         <p class="lead">EYE VINA là đơn vị cung cấp kính áp tròng hàng đầu tại Việt Nam</p>
         <p>Chúng tôi luôn đề cao về dịch vụ chăm sóc khách hàng, nâng cao chất lượng sản phẩm, nâng cao năng lực và uy tín đối với khách hàng.</p>
@@ -1783,6 +1788,10 @@ addEventListener('scroll',onScroll,{passive:true});document.addEventListener('sc
 saveCart();
 document.getElementById('online').textContent=12+Math.floor(Math.random()*10);
 </script>
+<script>(function(){var g=document.getElementById('aboutGal');if(!g)return;var im=g.querySelectorAll('.ag-track img'),d=g.querySelectorAll('.ag-dots button'),k=0,t;
+function go(n){im[k].classList.remove('on');d[k].classList.remove('on');k=(n+im.length)%im.length;im[k].classList.add('on');d[k].classList.add('on')}
+function run(){clearInterval(t);t=setInterval(function(){go(k+1)},4000)}
+[].forEach.call(d,function(b,i){b.onclick=function(){go(i);run()}});im.forEach(function(x){x.loading='eager'});run()})();</script>
 <script src="/js/quickorder.js" defer></script>
 <script src="/js/chatbot.js" defer></script>
 <script src="/js/stats.js" defer></script>
