@@ -63,7 +63,7 @@ Từ khóa nền (rải tự nhiên, không nhồi): kính áp tròng Hà Nội 
 | 48 | [ ] | Lens cho học sinh, sinh viên: chọn độ, chọn màu, lưu ý | lens cho học sinh, kính áp tròng sinh viên | Lens trong suốt, lens nâu/đen | – |
 | 49 | [ ] | Đeo lens khi làm việc với máy tính: chống khô mắt | đeo lens văn phòng, khô mắt khi đeo lens | Nước nhỏ mắt lens, Nhỏ mắt Contact Lens Drop | – |
 | 50 | [ ] | Lens cô dâu & chụp ảnh cưới: chọn màu hợp makeup | lens cô dâu, lens chụp ảnh cưới Hà Nội | Lens chụp ảnh cưới, sự kiện | – |
-| 51 | [ ] | Iris Lens – lens thẩm mỹ che khuyết điểm cho mắt sẹo | lens che khuyết điểm, iris contact lens Hà Nội | Lens thẩm mỹ | – |
+| 51 | [x] 2026-12-31 lens-tham-my-cho-mat-duc-thuy-tinh-the | Iris Lens – lens thẩm mỹ che khuyết điểm cho mắt sẹo | lens che khuyết điểm, iris contact lens Hà Nội | Lens thẩm mỹ | – |
 | 52 | [ ] | Bảng giá kính áp tròng cận tại Hà Nội mới nhất | giá kính áp tròng cận, cắt kính áp tròng cận giá bao nhiêu | Lấy giá từ tools/products.json | – |
 | 53 | [ ] | Lens cận độ cao: lựa chọn cho cận -8 đến -12 | lens cận nặng, lens độ cao | Oxy Lens, Clear Lens | – |
 | 54 | [ ] | Silicone Hydrogel, Hema, Hydrophilic khác nhau thế nào | chất liệu lens, lens silicone hydrogel | Viea Black, Sky Brown (MPC Silicone) | – |

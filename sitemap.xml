@@ -906,4 +906,11 @@
     <priority>0.8</priority>
     <image:image><image:loc>https://eyevina.com/images/news/shop-lens-tuyen-quang-cover.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://eyevina.com/tin-tuc/lens-tham-my-cho-mat-duc-thuy-tinh-the.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://eyevina.com/images/news/lens-tham-my-cho-mat-duc-thuy-tinh-the-cover.jpg</image:loc></image:image>
+  </url>
 </urlset>
