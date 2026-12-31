@@ -877,12 +877,32 @@ async function taxExcel(X,R,P,I,C){
     const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=b.w.map(w=>({wch:w}));ws['!merges']=rows.map((r,i)=>r.length===1?{s:{r:i,c:0},e:{r:i,c:n-1}}:null).filter(Boolean);X.utils.book_append_sheet(wb,fmt(ws),b.id)});
   return wb;
 }
+function taxSave(blob,fname){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+const taxJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('Không tải được bộ tạo PDF, kiểm tra mạng rồi thử lại'))};document.head.appendChild(s)});
+/* Một tệp PDF gồm trang tổng hợp và mọi sổ của kỳ; tiêu đề bảng lặp lại ở mỗi trang, sổ nhiều cột in ngang */
+async function taxPdf(R,P,I,C){
+  if(!window.pdfMake)await taxJs('/app/pdfmake.min.js');if(!window.TAX_VFS)await taxJs('/app/pdf-font.js');
+  const n=v=>typeof v==='number'?Math.round(v).toLocaleString('vi-VN'):String(v==null?'':v),line='#999999',lay={hLineWidth:()=>.5,vLineWidth:()=>.5,hLineColor:()=>line,vLineColor:()=>line,paddingLeft:()=>4,paddingRight:()=>4,paddingTop:()=>3,paddingBottom:()=>3};
+  const head=(id,title)=>[{columns:[{width:'*',text:[{text:'HỘ, CÁ NHÂN KINH DOANH: '+I.ten,bold:true},`\nĐịa chỉ: ${I.dc}\nMã số thuế: ${I.mst||'…………………'}`]},{width:190,alignment:'center',text:id?[{text:'Mẫu số '+id,bold:true},'\n(Kèm theo Thông tư số 152/2025/TT-BTC\nngày 31/12/2025 của Bộ Tài chính)']:''}],columnGap:12},{text:title,bold:true,fontSize:14,alignment:'center',margin:[0,14,0,3]},{text:`Địa điểm kinh doanh: ${I.dc}\nKỳ kê khai: ${P.lb}`,alignment:'center',margin:[0,0,0,3]},{text:'Đơn vị tính: đồng',alignment:'right',italics:false,margin:[0,0,0,4]}];
+  const tq=[['Mức doanh thu',TAX_LV[C.st.lv]],['Số đơn hoàn thành',R.n],['Tổng doanh thu',R.rev],...R.gr.map(g=>['   '+g.name,g.rev]),...(C.pp==='tn'?[['Chi phí',R.cost],['Chênh lệch doanh thu − chi phí',R.prof]]:[]),['Thuế GTGT tạm tính',R.vat],['Thuế TNCN tạm tính',R.pit],['Tổng thuế tạm tính',R.vat+R.pit]];
+  const content=[...head('','TỔNG HỢP SỐ LIỆU THUẾ'),{table:{widths:['*',170],body:tq.map(([a,b],i)=>[{text:a,bold:i===tq.length-1,preserveLeadingSpaces:true},{text:n(b),alignment:'right',bold:i===tq.length-1}])},layout:lay},{text:`Các sổ kèm theo: ${R.books.map(b=>b.id).join(', ')}.\nSố liệu lấy từ phần mềm bán hàng, cần đối chiếu với hóa đơn, chứng từ trước khi nộp.`,margin:[0,10,0,0]}];
+  R.books.forEach(b=>{
+    const num=b.cols.map(c=>/tiền|SL|Đơn giá|Thu|Chi \//.test(c)),wide=b.cols.length>6,tot=b.w.reduce((a,x)=>a+x,0),avail=(wide?842:595)-56-b.cols.length*9;
+    const cell=(v,i,bold)=>({text:n(v),alignment:num[i]?'right':'left',bold:!!bold,noWrap:false});
+    const h=head(b.id,b.title);
+    content.push({stack:[h[0]],pageBreak:'before',pageOrientation:wide?'landscape':'portrait'},...h.slice(1),
+      {fontSize:wide?7.5:9.5,table:{headerRows:2,dontBreakRows:true,widths:b.w.map(w=>Math.floor(avail*w/tot)),body:[b.cols.map(c=>({text:c,bold:true,alignment:'center',fillColor:'#eeeeee'})),b.sym.map(c=>({text:c,alignment:'center',fillColor:'#eeeeee'})),...b.rows.map(r=>r.c.map((v,i)=>cell(v,i,r.b)))]},layout:lay},
+      ...(b.note?[{text:'Ghi chú: '+b.note,margin:[0,8,0,0],fontSize:9}]:[]),
+      {unbreakable:true,columns:[{width:'*',text:''},{width:230,alignment:'center',text:['Ngày …… tháng …… năm ………\n',{text:'NGƯỜI ĐẠI DIỆN HỘ KINH DOANH/\nCÁ NHÂN KINH DOANH\n',bold:true},'(Ký, họ tên, đóng dấu nếu có)\n\n\n\n']}],margin:[0,16,0,0]})});
+  const doc={info:{title:'Sổ sách thuế '+P.lb+' - '+I.ten},pageSize:'A4',pageOrientation:'portrait',pageMargins:[28,28,28,34],defaultStyle:{font:'R',fontSize:10},content,footer:(p,c)=>({text:`Trang ${p}/${c}`,alignment:'center',fontSize:8,margin:[0,10,0,0]})};
+  return new Promise((ok,no)=>{try{window.pdfMake.createPdf(doc,null,{R:{normal:'R.ttf',bold:'B.ttf'}},window.TAX_VFS).getBlob(ok)}catch(e){no(e)}});
+}
 async function viewTaxBooks(el){
   if(!isTaxAdmin()){el.innerHTML='<div class="empty">Chỉ tài khoản Admin xem được sổ sách thuế.</div>';return}
   const C=taxCfg();if(!taxPer||!taxPers().some(g=>g[1].includes(taxPer)))taxPer=taxPerDef(C.st);
   const P=taxPerInfo(taxPer),I=TAX_INF(),again=()=>{if(el.isConnected)viewTaxBooks(el)};
   const why={mien:'Mức đến 1 tỷ: dùng sổ S1a-HKD và thông báo doanh thu theo mẫu 01/TKN-CNKD.',dt:'Mức trên 1 tỷ, nộp thuế theo tỷ lệ % trên doanh thu: dùng sổ S2a-HKD và tờ khai mẫu 01/CNKD.',tn:'Thuế TNCN tính trên thu nhập (doanh thu − chi phí): dùng sổ S2b, S2c, S2d, S2e-HKD và tờ khai mẫu 01/CNKD.'}[C.pp];
-  el.innerHTML=`<div class="head"><h1>Sổ sách báo cáo thuế</h1><span class="grow"></span><button class="btn" id="txInf">Thông tin hộ kinh doanh</button><button class="btn" id="txPrint" disabled>In sổ đang xem</button><button class="btn pri" id="txXls" disabled>Tải Excel tất cả sổ</button></div>
+  el.innerHTML=`<div class="head"><h1>Sổ sách báo cáo thuế</h1><span class="grow"></span><button class="btn" id="txInf">Thông tin hộ kinh doanh</button><button class="btn" id="txPrint" disabled>In sổ đang xem</button><button class="btn" id="txXls" disabled>Tải Excel</button><button class="btn" id="txView" disabled>Xem PDF</button><button class="btn pri" id="txPdf" disabled>Tải PDF</button></div>
   <div class="card" style="margin-bottom:16px"><div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
     <label class="f" style="margin:0">Kỳ báo cáo<select id="txPer">${taxPers().map(([g,a])=>`<optgroup label="${g}">${a.map(k=>`<option value="${k}"${k===taxPer?' selected':''}>${taxPerInfo(k).lb}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <label class="f" style="margin:0">Mức doanh thu<select id="txLv"><option value="">Tự động${C.st.auto?': '+TAX_LV[C.st.lv].toLowerCase():''}</option>${Object.keys(TAX_LV).map(k=>`<option value="${k}"${!C.st.auto&&C.st.lv===k?' selected':''}>${TAX_LV[k]}</option>`).join('')}</select></label>
@@ -899,7 +919,15 @@ async function viewTaxBooks(el){
     <div class="small muted" style="margin-top:10px">Số liệu gồm mọi chi nhánh, chỉ tính đơn đã hoàn thành trong phần mềm. Số thuế là tạm tính, cần đối chiếu hóa đơn, chứng từ và kế toán trước khi nộp.</div>`;
     $$('[data-bk]',box).forEach(x=>x.onclick=()=>{taxBook=x.dataset.bk;draw()});
     $('#txPrint',el).onclick=()=>{const n=document.createElement('div');n.innerHTML=taxHtml(b,P,I);printNode(n.firstElementChild)}};
-  draw();$('#txPrint',el).disabled=$('#txXls',el).disabled=false;
+  draw();['#txPrint','#txXls','#txView','#txPdf'].forEach(k=>$(k,el).disabled=false);
+  const pdf=async(b,fn)=>{const tx=b.textContent;b.disabled=true;b.textContent='Đang tạo PDF…';await new Promise(r=>setTimeout(r,30));try{await fn(await taxPdf(R,P,I,C))}catch(er){toast(er.message,{ms:6000})}b.disabled=false;b.textContent=tx};
+  const fname=`eyevina-so-thue-${taxPer.replace(':','-')}.pdf`;
+  $('#txPdf',el).onclick=e=>pdf(e.currentTarget,blob=>{taxSave(blob,fname);toast('Đã tải sổ sách thuế dạng PDF')});
+  $('#txView',el).onclick=e=>{
+    // điện thoại: khung nhúng chỉ hiện trang đầu nên mở tab riêng (phải mở trước khi tạo tệp để không bị chặn)
+    let shown=false;const w=isMob()?window.open('','_blank'):null;if(w)w.document.body.textContent='Đang tạo PDF…';
+    pdf(e.currentTarget,blob=>{const u=URL.createObjectURL(blob);if(w){shown=true;w.location.href=u;return}
+      modal(`<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><h2 style="margin:0;flex:1">Sổ sách thuế ${esc(P.lb.toLowerCase())}</h2><button class="btn" data-close>Đóng</button><button class="btn pri" id="tpSave">Tải PDF</button></div><iframe src="${u}" title="Xem sổ sách thuế dạng PDF" style="width:100%;height:72vh;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>`,{wide:true,onMount:m=>{$('#tpSave',m).onclick=()=>taxSave(blob,fname)}})}).then(()=>{if(w&&!shown)w.close()})};
   $('#txXls',el).onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const X=await loadXlsx();X.writeFile(await taxExcel(X,R,P,I,C),`eyevina-so-thue-${taxPer.replace(':','-')}.xlsx`,{compression:true});toast('Đã tải sổ sách thuế')}catch(er){toast(er.message)}b.disabled=false};
 }
 
