@@ -401,6 +401,7 @@ body.mpos .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <a href="#hop-thu" data-r="hop-thu" data-perm="hop_thu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14h5"/></svg>Chát đa kênh</a>
     <a href="#dat-lich" data-r="dat-lich" data-perm="khach_hang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Đơn &amp; lịch hẹn</a>
     <a href="#bao-cao" data-mob data-r="bao-cao" data-perm="bao_cao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Báo cáo</a>
+    <a href="#so-thue" data-r="so-thue" data-perm="quan_tri" data-admin><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Sổ sách thuế</a>
     <a href="#nhan-vien" data-r="nhan-vien" data-perm="quan_tri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/><path d="M17 3l2 2 3-3"/></svg>Nhân viên</a>
     <a href="#hop-dong" data-r="hop-dong" data-perm="quan_tri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/></svg>Hợp đồng</a>
     <a href="#them" data-mob data-r="them" class="mobonly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Thêm tiện ích</a>
@@ -685,7 +686,7 @@ function stockPill(p){
 const validOrders=()=>ords().filter(o=>o.status==='done');
 
 /* ============ Router ============ */
-const ROUTES={'them':viewMore,'so-quy':viewCash,'nhan-vien':viewStaff,'tong-quan':viewDashboard,'ban-hang':viewPOS,'don-hang':viewOrders,'san-pham':viewProducts,'kho':viewStock,'khach-hang':viewCustomers,'dat-lich':viewBookings,'hop-thu':viewInbox,'bao-cao':viewReports,'hop-dong':viewContracts};
+const ROUTES={'them':viewMore,'so-quy':viewCash,'nhan-vien':viewStaff,'tong-quan':viewDashboard,'ban-hang':viewPOS,'don-hang':viewOrders,'san-pham':viewProducts,'kho':viewStock,'khach-hang':viewCustomers,'dat-lich':viewBookings,'hop-thu':viewInbox,'bao-cao':viewReports,'hop-dong':viewContracts,'so-thue':viewTaxBooks};
 function route(){
   if(SERVER&&!ME){showLogin();return}
   const r=(location.hash||'').slice(1);let key=ROUTES[r]?r:defaultRoute();
@@ -763,12 +764,143 @@ function taxCard(){
   const x=taxState(),d=t=>{const v=new Date(t);return `${v.getDate()}/${v.getMonth()+1}/${v.getFullYear()}`};
   return `<div id="taxBox">${x.due?`<div class="banner" role="status"><span class="grow"><b>Đến hạn khai báo thuế ${esc(x.due.name)}</b><br>Doanh thu trong kỳ: ${money(taxRev(x.due.a,x.due.b))} · Nhắc từ ngày ${d(x.due.at)}</span><button class="btn sm" id="taxDone">Đã khai báo</button></div>`:''}
   <div class="card" style="margin-bottom:16px;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Khai báo thuế</b><div class="small muted">Lần nhắc tới: <b>${d(x.next.at)}</b> (${esc(x.next.name)})</div><div class="small muted">Doanh thu ${x.y}: ${money(x.rev)}${x.prev?` · ${x.y-1}: ${money(x.prev)}`:''} · mọi chi nhánh, đơn hoàn thành${S.orders.length>=3000?' trong 3.000 đơn gần nhất':''}</div></div>
-  <label class="small" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">Mức doanh thu <select id="taxLv" style="width:auto"><option value="">Tự động${x.auto?': '+TAX_LV[x.lv].toLowerCase():''}</option>${Object.keys(TAX_LV).map(k=>`<option value="${k}"${!x.auto&&x.lv===k?' selected':''}>${TAX_LV[k]}</option>`).join('')}</select></label></div></div>`;
+  <label class="small" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">Mức doanh thu <select id="taxLv" style="width:auto"><option value="">Tự động${x.auto?': '+TAX_LV[x.lv].toLowerCase():''}</option>${Object.keys(TAX_LV).map(k=>`<option value="${k}"${!x.auto&&x.lv===k?' selected':''}>${TAX_LV[k]}</option>`).join('')}</select></label><a class="btn sm" href="#so-thue">Sổ sách thuế</a></div></div>`;
 }
 function bindTaxCard(el){
   const c=$('#taxBox',el);if(!c)return;const again=()=>{c.outerHTML=taxCard();bindTaxCard(el)};
   $('#taxLv',c).onchange=e=>{taxSet('eyevina_tax_lv',e.target.value);again()};
   const b=$('#taxDone',c);b&&(b.onclick=()=>{const k=taxState().key;taxSet('eyevina_tax_done',taxGet('eyevina_tax_done').split(',').filter(Boolean).concat(k).slice(-24).join(','));again();toast('Đã ghi nhận khai báo thuế')});
+}
+
+/* ============ Sổ sách báo cáo thuế (chỉ Admin) ============
+   Mẫu sổ kế toán hộ kinh doanh theo Thông tư 152/2025/TT-BTC, lập từ đơn hoàn thành, sổ quỹ và lịch sử kho của MỌI chi nhánh:
+   - đến 1 tỷ: S1a-HKD
+   - trên 1 tỷ, nộp theo tỷ lệ % trên doanh thu (chỉ khi doanh thu đến 3 tỷ): S2a-HKD
+   - trên 1 tỷ, thuế TNCN tính trên thu nhập (doanh thu − chi phí), bắt buộc khi trên 3 tỷ: S2b, S2c, S2d, S2e-HKD
+   Tỷ lệ: phân phối hàng hóa GTGT 1%, TNCN 0,5%; dịch vụ GTGT 5%, TNCN 2%. TNCN trên thu nhập: đến 3 tỷ 15%, đến 50 tỷ 17%, trên 50 tỷ 20%. */
+const isTaxAdmin=()=>!SERVER||!!(ME&&ME.role==='admin');
+const TAX_GR=[{k:'hang',name:'Phân phối, cung cấp hàng hóa',v:.01,p:.005},{k:'dv',name:'Dịch vụ không bao thầu nguyên vật liệu',v:.05,p:.02}];
+const TAX_COST=[['a','Chi phí hàng hóa sử dụng vào kinh doanh (giá vốn hàng đã bán)'],['b','Chi phí tiền lương, tiền công, phụ cấp, bảo hiểm bắt buộc'],['c','Chi phí khấu hao tài sản cố định'],['d','Chi phí dịch vụ mua ngoài (điện, nước, internet, vận chuyển, thuê tài sản, sửa chữa)'],['đ','Chi phí trả lãi tiền vay vốn kinh doanh'],['e','Các khoản chi khác phục vụ trực tiếp kinh doanh']];
+const taxCostOf=c=>{const n=norm(c||'');return /luong|bao hiem|phu cap/.test(n)?'b':/khau hao/.test(n)?'c':/lai vay|tien lai/.test(n)?'đ':/thue|dien|nuoc|internet|van chuyen|sua chua|bao duong/.test(n)?'d':'e'};
+const taxPct=x=>(x*100).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%';
+const TAX_BK={S1a:'Doanh thu',S2a:'Doanh thu',S2b:'Doanh thu',S2c:'Doanh thu, chi phí',S2d:'Hàng hóa',S2e:'Tiền'};
+let taxPer='',taxBook='',TAXD=null;
+function taxPerInfo(k){
+  const [a,b]=k.split(':'),[Y,n]=b.split('-').map(Number),T=(m)=>new Date(Y,m,1).getTime();
+  return a==='m'?{lb:`Tháng ${n}/${Y}`,a:T(n-1),b:T(n),y:Y}:a==='q'?{lb:`Quý ${n}/${Y}`,a:T(n*3-3),b:T(n*3),y:Y}:a==='h'?{lb:`6 tháng ${n===1?'đầu':'cuối'} năm ${Y}`,a:T(n===1?0:6),b:T(n===1?6:12),y:Y}:{lb:`Năm ${Y}`,a:T(0),b:T(12),y:Y};
+}
+function taxPers(){
+  const d=new Date(),y=d.getFullYear(),m=[],q=[],h=[];
+  for(let i=0;i<12;i++){const x=new Date(y,d.getMonth()-i,1);m.push(`m:${x.getFullYear()}-${x.getMonth()+1}`)}
+  for(let i=0;i<5;i++){const x=new Date(y,d.getMonth()-i*3,1);q.push(`q:${x.getFullYear()}-${Math.floor(x.getMonth()/3)+1}`)}
+  if(d.getMonth()>5)h.push(`h:${y}-2`);h.push(`h:${y}-1`,`h:${y-1}-2`,`h:${y-1}-1`);
+  return [['Năm',[`y:${y}`,`y:${y-1}`]],['Nửa năm',h],['Quý',q],['Tháng',m]];
+}
+/* Kỳ mặc định = kỳ đang được nhắc, chưa đến hạn thì lấy kỳ sắp nhắc */
+function taxPerDef(st){const x=st.due||st.next,a=new Date(x.a),n=Math.round((x.b-x.a)/86400000);return n>300?`y:${a.getFullYear()}`:n>100?`h:${a.getFullYear()}-${a.getMonth()?2:1}`:`m:${a.getFullYear()}-${a.getMonth()+1}`}
+async function taxTab(tab){const out=[];let from=2;do{const d=await api('posDataExport',{tab,from});d.rows.forEach(r=>{const o={};d.head.forEach((h,i)=>o[h]=r[i]);out.push(o)});from=d.next}while(from);return out}
+async function taxLoad(full){
+  const D={orders:S.orders,cash:[],funds:[],stock:[],full};
+  if(SERVER){
+    if(S.orders.length>=3000)D.orders=(await taxTab('PosDon')).map(x=>dtJson(x.json)).filter(Boolean);
+    if(full){const [c,k]=await Promise.all([api('posCashList'),taxTab('PosKho')]);D.funds=c.funds;D.cash=c.entries;
+      if(c.entries.length>=5000)D.cash=(await taxTab('PosQuy')).map(x=>({code:x.code,date:Number(x.date),type:x.type,fund:x.fund,category:x.category,amount:Number(x.amount)||0,note:x.note,status:x.status}));
+      D.stock=k.map(x=>({date:Number(x.created_at),pid:x.product_id,qty:Number(x.qty)||0,type:x.type,note:x.note}))}
+  }else{D.cash=S.cash||[];D.funds=S.funds||[];D.stock=S.stockLog||[]}
+  return D;
+}
+function taxCfg(){
+  const st=taxState(),R=Math.max(st.rev,st.prev),over3=R>3e9||st.lv==='cao',pick=taxGet('eyevina_tax_pp');
+  const pp=st.lv==='thap'?'mien':over3||pick==='tn'?'tn':'dt';
+  return {st,R,over3,pp,rate:st.lv==='cao'&&R<=5e10||R>3e9&&R<=5e10?.17:R>5e10?.2:.15};
+}
+/* Tính toàn bộ số liệu và các sổ của một kỳ */
+function taxBuild(D,C,P){
+  const inP=t=>t>=P.a&&t<P.b,byD=(x,y)=>x.date-y.date,done=D.orders.filter(o=>o.status==='done');
+  const os=done.filter(o=>inP(o.date)).sort(byD),sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),d=fmtDate;
+  const y0=new Date(P.y,0,1).getTime(),before=sum(done.filter(o=>o.date>=y0&&o.date<P.a),o=>o.total||0),rev=sum(os,o=>o.total||0);
+  const lines={hang:[],dv:[]};
+  os.forEach(o=>{let all=0,dv=0;(o.items||[]).forEach(i=>{const v=(i.price||0)*(i.qty||0),p=prod(i.pid);all+=v;if(p&&p.service)dv+=v});
+    const s=all?Math.round((o.total||0)*dv/all):0,g=(o.total||0)-s,tx='Bán hàng, đơn '+o.code;
+    if(g||!s)lines.hang.push([o.code,d(o.date),tx,g]);if(s)lines.dv.push([o.code,d(o.date),'Dịch vụ, đơn '+o.code,s])});
+  // phần doanh thu vượt 1 tỷ tính lũy kế từ đầu năm
+  const free=C.pp==='mien',part=rev?(Math.max(0,before+rev-1e9)-Math.max(0,before-1e9))/rev:0;
+  const gr=TAX_GR.map(g=>{const r=sum(lines[g.k],x=>x[3]);return {...g,rev:r,vat:free?0:Math.round(r*g.v),pit:C.pp==='dt'?Math.round(r*part*g.p):0,rows:lines[g.k]}}).filter((g,i)=>!i||g.rows.length);
+  const vat=sum(gr,g=>g.vat);let pit=sum(gr,g=>g.pit),cost=0,prof=rev;const books=[],B=(id,title,cols,sym,rows,w,note)=>books.push({id,title,cols,sym,rows,w,note});
+  const sec=(...c)=>({b:1,c}),row=c=>({c});
+  if(C.pp==='mien')B('S1a-HKD','SỔ DOANH THU BÁN HÀNG HÓA, DỊCH VỤ',['Ngày tháng','Diễn giải','Số tiền'],['A','B','1'],[...os.map(o=>row([d(o.date),'Bán hàng, đơn '+o.code,o.total||0])),sec('','Tổng cộng',rev)],[12,46,18]);
+  else{
+    const s2=(withP)=>{const r=[];gr.forEach((g,i)=>{r.push(sec('','',`${i+1}. Ngành nghề: ${g.name}`,''));g.rows.forEach(x=>r.push(row(x)));r.push(sec('','',`Tổng cộng (${i+1})`,g.rev),row(['','',`Thuế GTGT (${taxPct(g.v)})`,g.vat]));if(withP)r.push(row(['','',`Thuế TNCN (${taxPct(g.p)} trên phần doanh thu vượt 1 tỷ/năm)`,g.pit]))});
+      r.push(sec('','','Tổng số thuế GTGT phải nộp',vat));if(withP)r.push(sec('','','Tổng số thuế TNCN phải nộp',pit));return r};
+    const H=['Số hiệu chứng từ','Ngày, tháng','Diễn giải','Số tiền'],Y=['A','B','C','1'],W=[16,12,62,18];
+    if(C.pp==='dt')B('S2a-HKD','SỔ DOANH THU BÁN HÀNG HÓA, DỊCH VỤ',H,Y,s2(true),W);
+    else{
+      B('S2b-HKD','SỔ DOANH THU BÁN HÀNG HÓA, DỊCH VỤ',H,Y,s2(false),W);
+      const live=D.cash.filter(e=>e.status!=='void'),chi=live.filter(e=>e.type==='chi'&&inP(e.date)&&!NOT_EXPENSE.includes(e.category)).sort(byD),cs={a:os.map(o=>[o.code,d(o.date),'Giá vốn đơn '+o.code,Math.round(sum(o.items||[],i=>(i.cost||0)*(i.qty||0)))]).filter(x=>x[3])};
+      chi.forEach(e=>{const k=taxCostOf(e.category);(cs[k]=cs[k]||[]).push([e.code,d(e.date),e.category+(e.note?': '+e.note:''),e.amount])});
+      cost=sum(Object.values(cs),a=>sum(a,x=>x[3]));prof=rev-cost;pit=Math.round(Math.max(0,prof)*C.rate);
+      const r=[sec('','','1. Doanh thu bán hàng hóa, dịch vụ',rev),sec('','','2. Chi phí hợp lý',cost)];
+      TAX_COST.forEach(([k,n])=>{const a=cs[k]||[];r.push(sec('','',`${k}) ${n}`,sum(a,x=>x[3])));a.forEach(x=>r.push(row(x)))});
+      r.push(sec('','','3. Chênh lệch (3) = (1) − (2)',prof),sec('','',`4. Tổng số thuế TNCN phải nộp (4) = (3) × ${taxPct(C.rate)}`,pit));
+      B('S2c-HKD','SỔ CHI TIẾT DOANH THU, CHI PHÍ',H,Y,r,W,'Chi phí lấy từ giá vốn đơn hàng và phiếu chi trong Sổ quỹ. Chỉ giữ các khoản có hóa đơn, chứng từ hợp lệ khi khai thuế.');
+      const KT={nhap:'Nhập hàng',kiem:'Kiểm, chỉnh kho',ban:'Xuất bán',huy:'Nhập lại do hủy, sửa đơn'},by={};D.stock.forEach(x=>{if(x.type!=='chuyen'&&x.qty)(by[x.pid]=by[x.pid]||[]).push(x)});const k=[];let tI=0,tO=0,tE=0;
+      S.products.filter(p=>!p.service).forEach(p=>{const l=(by[p.id]||[]).sort(byD),now=p.stocks?sum(Object.values(p.stocks),v=>Number(v)||0):Number(p.stock)||0,end=now-sum(l.filter(x=>x.date>=P.b),x=>x.qty),mv=l.filter(x=>inP(x.date)),open=end-sum(mv,x=>x.qty);
+        if(!mv.length&&!open&&!end)return;const c=p.cost||0,u=p.unit||'Cái';let q=open;const qi=sum(mv.filter(x=>x.qty>0),x=>x.qty),qo=-sum(mv.filter(x=>x.qty<0),x=>x.qty);tI+=qi*c;tO+=qo*c;tE+=end*c;
+        k.push(sec('','',`${p.sku?p.sku+' - ':''}${p.name}`,'','','','','','','','',''),row(['','','Số dư đầu kỳ',u,c,'','','','',open,open*c,'']));
+        mv.forEach(x=>{q+=x.qty;const m=/\b(DH|EV|HD)[\w-]*\d/.exec(x.note||'');k.push(row([m?m[0]:'',d(x.date),(KT[x.type]||'Phát sinh')+(x.note?': '+x.note:''),u,c,...(x.qty>0?[x.qty,x.qty*c,'','']:['','',-x.qty,-x.qty*c]),q,q*c,'']))});
+        k.push(row(['','','Cộng phát sinh trong kỳ',u,'',qi,qi*c,qo,qo*c,'','','']),row(['','','Số dư cuối kỳ',u,c,'','','','',end,end*c,'']))});
+      k.push(sec('','','Tổng cộng giá trị','','','',tI,'',tO,'',tE,''));
+      B('S2d-HKD','SỔ CHI TIẾT VẬT LIỆU, DỤNG CỤ, SẢN PHẨM, HÀNG HÓA',['Số hiệu chứng từ','Ngày, tháng','Diễn giải','Đơn vị tính','Đơn giá','SL nhập','Thành tiền nhập','SL xuất','Thành tiền xuất','SL tồn','Thành tiền tồn','Ghi chú'],['A','B','C','D','1','2','3','4','5','6','7','8'],k,[14,12,44,9,12,8,14,8,14,8,14,10],'Đơn giá là giá vốn hiện tại của sản phẩm, chưa phải bình quân gia quyền. Nếu trong kỳ giá nhập thay đổi, kế toán cần chỉnh lại cột đơn giá và thành tiền.');
+      const e=[];D.funds.forEach(f=>{const l=live.filter(x=>x.fund===f.id).sort(byD),sg=x=>x.type==='thu'?x.amount:-x.amount,op=(Number(f.opening)||0)+sum(l.filter(x=>x.date<P.a),sg),mv=l.filter(x=>inP(x.date)),th=sum(mv.filter(x=>x.type==='thu'),x=>x.amount),ch=sum(mv.filter(x=>x.type!=='thu'),x=>x.amount),cs=f.id==='tien_mat';
+        e.push(sec('','',cs?'Tiền mặt':'Tiền gửi không kỳ hạn: '+f.name,'',''),row(['','',cs?'Tiền mặt đầu kỳ':'Tiền gửi đầu kỳ',op,'']));mv.forEach(x=>e.push(row([x.code,d(x.date),x.category+(x.note?': '+x.note:''),x.type==='thu'?x.amount:'',x.type==='thu'?'':x.amount])));
+        e.push(row(['','',cs?'Tổng thu, chi trong kỳ':'Tổng gửi vào, rút ra trong kỳ',th,ch]),sec('','',cs?'Tiền mặt tồn cuối kỳ':'Tiền gửi dư cuối kỳ',op+th-ch,''))});
+      B('S2e-HKD','SỔ CHI TIẾT TIỀN',['Số hiệu chứng từ','Ngày, tháng','Diễn giải','Thu / Gửi vào','Chi / Rút ra'],['A','B','C','1','2'],e,[14,12,54,18,18]);
+    }
+  }
+  return {rev,vat,pit,cost,prof,n:os.length,gr,books};
+}
+const TAX_INF=()=>{const o=dtJson(taxGet('eyevina_tax_inf'))||{},b=(S.branches||[])[0]||{};return {ten:o.ten||'EYEVINA',dc:o.dc||b.address||DEFAULT_BRANCHES[0].address,mst:o.mst||''}};
+const taxCell=v=>typeof v==='number'?Math.round(v).toLocaleString('vi-VN'):esc(v);
+const TAX_HEAD=(b,P,I)=>[`HỘ, CÁ NHÂN KINH DOANH: ${I.ten}`,`Địa chỉ: ${I.dc}`,`Mã số thuế: ${I.mst||'…………………'}`,`Mẫu số ${b.id} (kèm theo Thông tư số 152/2025/TT-BTC)`,b.title,`Địa điểm kinh doanh: ${I.dc}`,`Kỳ kê khai: ${P.lb}`,'Đơn vị tính: đồng'];
+function taxHtml(b,P,I,max){
+  const h=TAX_HEAD(b,P,I),rs=max&&b.rows.length>max?b.rows.slice(0,max):b.rows,num=b.cols.map((c,i)=>/tiền|SL|Đơn giá|Thu|Chi \//.test(c)&&!/Diễn/.test(c));
+  return `<div class="wkdoc" style="max-width:none"><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div>${h.slice(0,3).map(esc).join('<br>')}</div><div style="text-align:right">${esc(h[3])}</div></div><h3 style="text-align:center;margin:14px 0 4px">${esc(h[4])}</h3><div style="text-align:center;margin-bottom:10px">${h.slice(5).map(esc).join('<br>')}</div>
+  <div class="tbl-wrap"><table><thead><tr>${b.cols.map((c,i)=>`<th${num[i]?' class="r"':''}>${esc(c)}</th>`).join('')}</tr><tr>${b.sym.map((c,i)=>`<th${num[i]?' class="r"':''}>${c}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr${r.b?' style="font-weight:700"':''}>${r.c.map((v,i)=>`<td${num[i]?' class="r num"':''}>${taxCell(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  ${rs.length<b.rows.length?`<div class="small muted" style="margin-top:8px">Đang xem ${rs.length} / ${b.rows.length} dòng. Bản in và tệp Excel có đủ.</div>`:''}
+  <div style="display:flex;justify-content:flex-end;margin-top:18px"><div style="text-align:center">Ngày …… tháng …… năm ………<br><b>NGƯỜI ĐẠI DIỆN HỘ KINH DOANH/<br>CÁ NHÂN KINH DOANH</b><br><span class="small">(Ký, họ tên, đóng dấu nếu có)</span><br><br><br></div></div></div>`;
+}
+async function taxExcel(X,R,P,I,C){
+  const wb=X.utils.book_new(),fmt=(ws,from)=>{Object.keys(ws).forEach(k=>{if(k[0]!=='!'&&ws[k].t==='n')ws[k].z='#,##0'});return ws};
+  const tq=[['TỔNG HỢP SỐ LIỆU THUẾ'],['Hộ kinh doanh',I.ten],['Mã số thuế',I.mst],['Kỳ kê khai',P.lb],['Mức doanh thu',TAX_LV[C.st.lv]],['Số đơn hoàn thành',R.n],['Tổng doanh thu',R.rev],...R.gr.map(g=>['  '+g.name,g.rev]),...(C.pp==='tn'?[['Chi phí',R.cost],['Chênh lệch doanh thu − chi phí',R.prof]]:[]),['Thuế GTGT tạm tính',R.vat],['Thuế TNCN tạm tính',R.pit],['Tổng thuế tạm tính',R.vat+R.pit],[],['Số liệu lấy từ phần mềm bán hàng, cần đối chiếu với hóa đơn, chứng từ trước khi nộp.']];
+  const w0=X.utils.aoa_to_sheet(tq);w0['!cols']=[{wch:44},{wch:26}];X.utils.book_append_sheet(wb,fmt(w0),'Tổng hợp');
+  R.books.forEach(b=>{const n=b.cols.length,h=TAX_HEAD(b,P,I).map(x=>[x]),rows=[...h,b.cols,b.sym,...b.rows.map(r=>r.c),[],['Ngày …… tháng …… năm ………'],['Người đại diện hộ kinh doanh / cá nhân kinh doanh (ký, họ tên)'],...(b.note?[['Ghi chú: '+b.note]]:[])];
+    const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=b.w.map(w=>({wch:w}));ws['!merges']=rows.map((r,i)=>r.length===1?{s:{r:i,c:0},e:{r:i,c:n-1}}:null).filter(Boolean);X.utils.book_append_sheet(wb,fmt(ws),b.id)});
+  return wb;
+}
+async function viewTaxBooks(el){
+  if(!isTaxAdmin()){el.innerHTML='<div class="empty">Chỉ tài khoản Admin xem được sổ sách thuế.</div>';return}
+  const C=taxCfg();if(!taxPer||!taxPers().some(g=>g[1].includes(taxPer)))taxPer=taxPerDef(C.st);
+  const P=taxPerInfo(taxPer),I=TAX_INF(),again=()=>{if(el.isConnected)viewTaxBooks(el)};
+  const why={mien:'Mức đến 1 tỷ: dùng sổ S1a-HKD và thông báo doanh thu theo mẫu 01/TKN-CNKD.',dt:'Mức trên 1 tỷ, nộp thuế theo tỷ lệ % trên doanh thu: dùng sổ S2a-HKD và tờ khai mẫu 01/CNKD.',tn:'Thuế TNCN tính trên thu nhập (doanh thu − chi phí): dùng sổ S2b, S2c, S2d, S2e-HKD và tờ khai mẫu 01/CNKD.'}[C.pp];
+  el.innerHTML=`<div class="head"><h1>Sổ sách báo cáo thuế</h1><span class="grow"></span><button class="btn" id="txInf">Thông tin hộ kinh doanh</button><button class="btn" id="txPrint" disabled>In sổ đang xem</button><button class="btn pri" id="txXls" disabled>Tải Excel tất cả sổ</button></div>
+  <div class="card" style="margin-bottom:16px"><div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
+    <label class="f" style="margin:0">Kỳ báo cáo<select id="txPer">${taxPers().map(([g,a])=>`<optgroup label="${g}">${a.map(k=>`<option value="${k}"${k===taxPer?' selected':''}>${taxPerInfo(k).lb}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <label class="f" style="margin:0">Mức doanh thu<select id="txLv"><option value="">Tự động${C.st.auto?': '+TAX_LV[C.st.lv].toLowerCase():''}</option>${Object.keys(TAX_LV).map(k=>`<option value="${k}"${!C.st.auto&&C.st.lv===k?' selected':''}>${TAX_LV[k]}</option>`).join('')}</select></label>
+    ${C.st.lv==='thap'?'':`<label class="f" style="margin:0">Cách tính thuế TNCN<select id="txPp"${C.over3?' disabled':''}><option value="dt"${C.pp==='dt'?' selected':''}>Tỷ lệ % trên doanh thu</option><option value="tn"${C.pp==='tn'?' selected':''}>Trên thu nhập (doanh thu − chi phí)</option></select></label>`}
+  </div><div class="small muted" style="margin-top:10px">${why}${C.st.lv==='vua'?(C.over3?' Doanh thu trên 3 tỷ bắt buộc tính trên thu nhập.':' Cách tính theo % chỉ áp dụng khi doanh thu năm không quá 3 tỷ.'):''}</div></div><div id="txBody"><div class="empty">Đang lập sổ…</div></div>`;
+  $('#txPer',el).onchange=e=>{taxPer=e.target.value;again()};$('#txLv',el).onchange=e=>{taxSet('eyevina_tax_lv',e.target.value);taxPer='';taxBook='';again()};
+  const pp=$('#txPp',el);pp&&(pp.onchange=()=>{taxSet('eyevina_tax_pp',pp.value);taxBook='';again()});
+  $('#txInf',el).onclick=()=>modal(`<h2>Thông tin hộ kinh doanh</h2><div class="small muted" style="margin-bottom:8px">In ở đầu mỗi sổ. Lưu trên máy này.</div><label class="f">Tên hộ, cá nhân kinh doanh<input id="ti_t" value="${esc(I.ten)}"></label><label class="f">Địa chỉ<input id="ti_d" value="${esc(I.dc)}"></label><label class="f">Mã số thuế<input id="ti_m" value="${esc(I.mst)}"></label><div class="acts"><button class="btn" data-close>Thôi</button><button class="btn pri" id="ti_ok">Lưu</button></div>`,{onMount:(m,close)=>{$('#ti_ok',m).onclick=()=>{taxSet('eyevina_tax_inf',JSON.stringify({ten:$('#ti_t',m).value.trim(),dc:$('#ti_d',m).value.trim(),mst:$('#ti_m',m).value.trim()}));close();again()}}});
+  const box=$('#txBody',el);let R;
+  try{const D=await taxLoad(C.pp==='tn');if(!box.isConnected)return;R=taxBuild(D,C,P)}catch(e){box.innerHTML=`<div class="empty">Chưa lập được sổ: ${esc(e.message)}</div>`;return}
+  const draw=()=>{const b=R.books.find(x=>x.id===taxBook)||R.books[0];
+    box.innerHTML=`<div class="stats"><div class="card stat"><div class="lb">Doanh thu ${esc(P.lb.toLowerCase())}</div><div class="v num">${money(R.rev)}</div><div class="d muted">${R.n} đơn hoàn thành</div></div>${C.pp==='tn'?`<div class="card stat"><div class="lb">Chi phí</div><div class="v num">${money(R.cost)}</div><div class="d muted">Chênh lệch: ${money(R.prof)}</div></div>`:''}<div class="card stat"><div class="lb">Thuế GTGT tạm tính</div><div class="v num">${money(R.vat)}</div><div class="d muted">${C.pp==='mien'?'Không phải nộp':R.gr.map(g=>taxPct(g.v)).join(', ')+' doanh thu'}</div></div><div class="card stat"><div class="lb">Thuế TNCN tạm tính</div><div class="v num">${money(R.pit)}</div><div class="d muted">${C.pp==='mien'?'Không phải nộp':C.pp==='dt'?'Trên phần vượt 1 tỷ/năm':taxPct(C.rate)+' thu nhập'}</div></div></div>
+    <div class="card">${R.books.length>1?`<div class="chips" style="margin-bottom:12px">${R.books.map(x=>`<button class="chip${x===b?' on':''}" data-bk="${x.id}">${x.id.slice(0,3)} · ${TAX_BK[x.id.slice(0,3)]}</button>`).join('')}</div>`:''}${b.note?`<div class="small muted" style="margin-bottom:10px">${esc(b.note)}</div>`:''}<div id="txDoc">${taxHtml(b,P,I,300)}</div></div>
+    <div class="small muted" style="margin-top:10px">Số liệu gồm mọi chi nhánh, chỉ tính đơn đã hoàn thành trong phần mềm. Số thuế là tạm tính, cần đối chiếu hóa đơn, chứng từ và kế toán trước khi nộp.</div>`;
+    $$('[data-bk]',box).forEach(x=>x.onclick=()=>{taxBook=x.dataset.bk;draw()});
+    $('#txPrint',el).onclick=()=>{const n=document.createElement('div');n.innerHTML=taxHtml(b,P,I);printNode(n.firstElementChild)}};
+  draw();$('#txPrint',el).disabled=$('#txXls',el).disabled=false;
+  $('#txXls',el).onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{const X=await loadXlsx();X.writeFile(await taxExcel(X,R,P,I,C),`eyevina-so-thue-${taxPer.replace(':','-')}.xlsx`,{compression:true});toast('Đã tải sổ sách thuế')}catch(er){toast(er.message)}b.disabled=false};
 }
 
 /* ============ Dữ liệu phần mềm (Tổng quan, CHỈ Admin): tải toàn bộ ra Excel, tải lên từ Excel / Google Sheet, xóa toàn bộ ============
@@ -4209,10 +4341,10 @@ async function boot(){
 }
 function bootStop(h,p){$('#nav').hidden=true;$('#main').innerHTML=`<div class="login card"><div class="lbrand"><img class="llogo" src="/app/logo.png" alt="EYEVINA"></div><h2 style="margin:0">${h}</h2><div>${p}</div><button class="btn pri" id="bsRe">Thử lại</button></div>`;$('#bsRe').onclick=()=>boot()}
 function updateNav(){
-  $$('#nav a[data-perm]').forEach(a=>a.hidden=!can(a.dataset.perm));
+  $$('#nav a[data-perm]').forEach(a=>a.hidden=!can(a.dataset.perm)||(a.hasAttribute('data-admin')&&!isTaxAdmin()));
   const f=$('#navFoot');if(f)f.textContent=SERVER?'':'Dữ liệu lưu trên trình duyệt này';
 }
-function routeAllowed(k){const a=$(`#nav a[data-r="${k}"]`);return !a||!a.dataset.perm||can(a.dataset.perm)}
+function routeAllowed(k){const a=$(`#nav a[data-r="${k}"]`);return !a||!a.dataset.perm||(can(a.dataset.perm)&&(!a.hasAttribute('data-admin')||isTaxAdmin()))}
 function defaultRoute(){return can('ban_hang')?'ban-hang':'don-hang'}
 
 /* ---- Đăng nhập / đăng ký ---- */
@@ -5845,6 +5977,7 @@ function viewMore(el){
     ['Tài chính và báo cáo',[
       ['chart','Báo cáo doanh thu',()=>goTo('bao-cao'),can('bao_cao')],
       ['cash','Sổ quỹ',()=>goTo('so-quy'),can('so_quy')],
+      ['doc','Sổ sách báo cáo thuế',()=>goTo('so-thue'),isTaxAdmin()],
       ['cash',can('quan_tri')?'Bảng lương nhân viên':'Lương của tôi',()=>payroll(),SERVER&&ME],
       ['doc','Quy chế lương thưởng',()=>payDoc(),SERVER&&ME],
       ['chart','KPI doanh thu mục tiêu',()=>kpiTargets(),SERVER&&ME&&(can('quan_tri')||ME.role==='quan_ly')],
