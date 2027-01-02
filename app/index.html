@@ -739,6 +739,7 @@ function viewDashboard(el){
    - trên 10 tỷ: ngày 30 hằng tháng, cho tháng đó (tháng 2: ngày cuối tháng)
    Mức doanh thu = số lớn hơn giữa năm trước và năm nay, để đầu năm không bị tụt mức. Lựa chọn mức và "Đã khai báo" lưu trên từng máy. */
 const TAX_FROM=new Date(2026,11,28).getTime();   // ngày bắt đầu dùng phần mềm: không nhắc các kỳ trước đó
+const TAX_WEB='https://dichvucong.gdt.gov.vn';   // Cổng dịch vụ công của ngành Thuế
 const TAX_LV={thap:'Đến 1 tỷ/năm',vua:'Trên 1 tỷ đến 10 tỷ/năm',cao:'Trên 10 tỷ/năm'};
 const taxGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},taxSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const taxRev=(a,b)=>S.orders.reduce((s,o)=>o.status==='done'&&o.date>=a&&o.date<b?s+(o.total||0):s,0);
@@ -762,9 +763,9 @@ function taxState(now=new Date()){
 function taxCard(){
   if(SERVER&&!(ME&&ME.role==='admin'))return '';
   const x=taxState(),d=t=>{const v=new Date(t);return `${v.getDate()}/${v.getMonth()+1}/${v.getFullYear()}`};
-  return `<div id="taxBox">${x.due?`<div class="banner" role="status"><span class="grow"><b>Đến hạn khai báo thuế ${esc(x.due.name)}</b><br>Doanh thu trong kỳ: ${money(taxRev(x.due.a,x.due.b))} · Nhắc từ ngày ${d(x.due.at)}</span><button class="btn sm" id="taxDone">Đã khai báo</button></div>`:''}
+  return `<div id="taxBox">${x.due?`<div class="banner" role="status"><span class="grow"><b>Đến hạn khai báo thuế ${esc(x.due.name)}</b><br>Doanh thu trong kỳ: ${money(taxRev(x.due.a,x.due.b))} · Nhắc từ ngày ${d(x.due.at)}</span><a class="btn sm pri" href="${TAX_WEB}" target="_blank" rel="noopener">Vào kê khai</a><button class="btn sm" id="taxDone">Đã khai báo</button></div>`:''}
   <div class="card" style="margin-bottom:16px;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Khai báo thuế</b><div class="small muted">Lần nhắc tới: <b>${d(x.next.at)}</b> (${esc(x.next.name)})</div><div class="small muted">Doanh thu ${x.y}: ${money(x.rev)}${x.prev?` · ${x.y-1}: ${money(x.prev)}`:''} · mọi chi nhánh, đơn hoàn thành${S.orders.length>=3000?' trong 3.000 đơn gần nhất':''}</div></div>
-  <label class="small" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">Mức doanh thu <select id="taxLv" style="width:auto"><option value="">Tự động${x.auto?': '+TAX_LV[x.lv].toLowerCase():''}</option>${Object.keys(TAX_LV).map(k=>`<option value="${k}"${!x.auto&&x.lv===k?' selected':''}>${TAX_LV[k]}</option>`).join('')}</select></label><a class="btn sm" href="#so-thue">Sổ sách thuế</a></div></div>`;
+  <label class="small" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">Mức doanh thu <select id="taxLv" style="width:auto"><option value="">Tự động${x.auto?': '+TAX_LV[x.lv].toLowerCase():''}</option>${Object.keys(TAX_LV).map(k=>`<option value="${k}"${!x.auto&&x.lv===k?' selected':''}>${TAX_LV[k]}</option>`).join('')}</select></label><a class="btn sm" href="#so-thue">Sổ sách thuế</a>${x.due?'':`<a class="btn sm" href="${TAX_WEB}" target="_blank" rel="noopener">Vào kê khai</a>`}</div></div>`;
 }
 function bindTaxCard(el){
   const c=$('#taxBox',el);if(!c)return;const again=()=>{c.outerHTML=taxCard();bindTaxCard(el)};
@@ -902,7 +903,7 @@ async function viewTaxBooks(el){
   const C=taxCfg();if(!taxPer||!taxPers().some(g=>g[1].includes(taxPer)))taxPer=taxPerDef(C.st);
   const P=taxPerInfo(taxPer),I=TAX_INF(),again=()=>{if(el.isConnected)viewTaxBooks(el)};
   const why={mien:'Mức đến 1 tỷ: dùng sổ S1a-HKD và thông báo doanh thu theo mẫu 01/TKN-CNKD.',dt:'Mức trên 1 tỷ, nộp thuế theo tỷ lệ % trên doanh thu: dùng sổ S2a-HKD và tờ khai mẫu 01/CNKD.',tn:'Thuế TNCN tính trên thu nhập (doanh thu − chi phí): dùng sổ S2b, S2c, S2d, S2e-HKD và tờ khai mẫu 01/CNKD.'}[C.pp];
-  el.innerHTML=`<div class="head"><h1>Sổ sách báo cáo thuế</h1><span class="grow"></span><button class="btn" id="txInf">Thông tin hộ kinh doanh</button><button class="btn" id="txPrint" disabled>In sổ đang xem</button><button class="btn" id="txXls" disabled>Tải Excel</button><button class="btn" id="txView" disabled>Xem PDF</button><button class="btn pri" id="txPdf" disabled>Tải PDF</button></div>
+  el.innerHTML=`<div class="head"><h1>Sổ sách báo cáo thuế</h1><span class="grow"></span><button class="btn" id="txInf">Thông tin hộ kinh doanh</button><button class="btn" id="txPrint" disabled>In sổ đang xem</button><button class="btn" id="txXls" disabled>Tải Excel</button><button class="btn" id="txView" disabled>Xem PDF</button><button class="btn pri" id="txPdf" disabled>Tải PDF</button><a class="btn" href="${TAX_WEB}" target="_blank" rel="noopener">Vào kê khai</a></div>
   <div class="card" style="margin-bottom:16px"><div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
     <label class="f" style="margin:0">Kỳ báo cáo<select id="txPer">${taxPers().map(([g,a])=>`<optgroup label="${g}">${a.map(k=>`<option value="${k}"${k===taxPer?' selected':''}>${taxPerInfo(k).lb}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <label class="f" style="margin:0">Mức doanh thu<select id="txLv"><option value="">Tự động${C.st.auto?': '+TAX_LV[C.st.lv].toLowerCase():''}</option>${Object.keys(TAX_LV).map(k=>`<option value="${k}"${!C.st.auto&&C.st.lv===k?' selected':''}>${TAX_LV[k]}</option>`).join('')}</select></label>
