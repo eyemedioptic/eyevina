@@ -769,7 +769,7 @@ function taxCard(){
 }
 function bindTaxCard(el){
   const c=$('#taxBox',el);if(!c)return;const again=()=>{c.outerHTML=taxCard();bindTaxCard(el)};
-  $('#taxGd',c).onclick=()=>{taxGuideOpen=true};
+  $('#taxGd',c).onclick=()=>{taxGuideOpen=true;const st=taxState(),k=taxPerDef(st);taxPer=st.lv==='thap'&&/^h:\d+-2$/.test(k)?'y:'+k.slice(2,6):k};
   $('#taxLv',c).onchange=e=>{taxSet('eyevina_tax_lv',e.target.value);again()};
   const b=$('#taxDone',c);b&&(b.onclick=()=>{const k=taxState().key;taxSet('eyevina_tax_done',taxGet('eyevina_tax_done').split(',').filter(Boolean).concat(k).slice(-24).join(','));again();toast('Đã ghi nhận khai báo thuế')});
 }
@@ -860,7 +860,8 @@ function taxBuild(D,C,P){
       B('S2e-HKD','SỔ CHI TIẾT TIỀN',['Số hiệu chứng từ','Ngày, tháng','Diễn giải','Thu / Gửi vào','Chi / Rút ra'],['A','B','C','1','2'],e,[14,12,54,18,18]);
     }
   }
-  return {rev,vat,pit,cost,prof,n:os.length,gr,books};
+  const ec=sum(os.filter(o=>o.channel==='shopee'),o=>o.total||0),first=done.reduce((m,o)=>Math.min(m,o.date),Infinity);
+  return {rev,vat,pit,cost,prof,n:os.length,gr,books,ec,first:isFinite(first)?first:0};
 }
 const TAX_INF=()=>{const o=dtJson(taxGet('eyevina_tax_inf'))||{},b=(S.branches||[])[0]||{};return {ten:o.ten||'EYEVINA',dc:o.dc||b.address||DEFAULT_BRANCHES[0].address,mst:o.mst||''}};
 const taxCell=v=>typeof v==='number'?Math.round(v).toLocaleString('vi-VN'):esc(v);
@@ -900,57 +901,55 @@ async function taxPdf(R,P,I,C){
   const doc={info:{title:'Sổ sách thuế '+P.lb+' - '+I.ten},pageSize:'A4',pageOrientation:'portrait',pageMargins:[28,28,28,34],defaultStyle:{font:'R',fontSize:10},content,footer:(p,c)=>({text:`Trang ${p}/${c}`,alignment:'center',fontSize:8,margin:[0,10,0,0]})};
   return new Promise((ok,no)=>{try{window.pdfMake.createPdf(doc,null,{R:{normal:'R.ttf',bold:'B.ttf'}},window.TAX_VFS).getBlob(ok)}catch(e){no(e)}});
 }
-/* ---- Hướng dẫn kê khai từng bước (soạn 02/01/2027 theo hướng dẫn công khai về Cổng dịch vụ công ngành Thuế và eTax Mobile; tên nút có thể đổi) ---- */
-const TAX_LOGIN='https://dichvucong.gdt.gov.vn/tthc/homelogin';
+/* ---- Các bước kê khai thuế (bản 02/01/2027, chủ shop cung cấp theo màn hình thật của Cổng dịch vụ công ngành Thuế; cách làm trên eTax Mobile theo hướng dẫn công khai) ---- */
+/* Hạn nộp; trùng thứ Bảy, Chủ nhật thì chuyển sang thứ Hai (chưa tính ngày lễ) */
+function taxDeadline(per,R){const P=taxPerInfo(per),e=new Date(P.b),y=e.getFullYear(),m=e.getMonth(),d=per[0]==='m'&&R>5e10?new Date(y,m,20):new Date(y,m+1,0);
+  while(d.getDay()%6===0)d.setDate(d.getDate()+1);return fmtDate(d)}
+const taxTicks=()=>dtJson(taxGet('eyevina_tax_steps'))||{};
 function taxGuide(R,P,I,C){
-  const thap=C.pp==='mien',tn=C.pp==='tn',per=taxPer[0],mau=thap?'01/TKN-CNKD':'01/CNKD',b=s=>`<b>${s}</b>`;
-  const cp=(lb,v,txt)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><span style="flex:1;min-width:0">${esc(lb)}</span><b class="num">${esc(txt||money(v))}</b><button class="btn sm" data-cp="${esc(String(v))}" aria-label="Chép ${esc(lb)}">Chép</button></div>`;
-  const warn=[];
-  if(!I.mst)warn.push('Chưa có mã số thuế. Bấm "Thông tin hộ kinh doanh" để điền.');
-  if(!thap&&per!==(C.R>5e10?'m':'q'))warn.push(C.R>5e10?'Doanh thu trên 50 tỷ khai theo tháng. Hãy chọn Kỳ báo cáo là tháng.':'Tờ khai 01/CNKD nộp theo quý (doanh thu đến 50 tỷ/năm). Đóng hướng dẫn, chọn Kỳ báo cáo là quý để lấy đúng số cần nhập.');
-  if(thap&&per!=='y')warn.push('Hộ đã hoạt động từ trước năm nay thông báo doanh thu cả năm: hãy chọn Kỳ báo cáo là năm. Chỉ hộ mới ra kinh doanh trong 6 tháng đầu năm mới thông báo theo 6 tháng.');
+  const thap=C.pp==='mien',tn=C.pp==='tn',per=taxPer[0],mau=thap?'01/TKN-CNKD':'01/CNKD',Y=P.y,b=s=>`<b>${s}</b>`,key=mau+'|'+taxPer;
+  const cp=(v,txt)=>`<b class="num">${esc(txt||money(v))}</b> <button class="btn sm" data-cp="${esc(String(v))}" aria-label="Sao chép ${esc(String(v))}">Sao chép</button>`;
+  const ten=thap?'01/TKN-CNKD - Thông báo doanh thu/Tờ khai thuế năm (TT89/2026)':'01/CNKD - Tờ khai thuế đối với hộ kinh doanh, cá nhân kinh doanh';
+  const g=k=>R.gr.find(x=>x.k===k)||{rev:0},hang=g('hang').rev,dv=g('dv').rev,ec=Math.min(R.ec,hang),first=R.first;
+  const warn=[],need=thap?'y':C.R>5e10?'m':'q';
+  if(!I.mst)warn.push('Chưa có mã số thuế. Đóng bảng này, bấm "Thông tin hộ kinh doanh" để điền.');
+  if(per!==need)warn.push(thap?'Hộ đã hoạt động từ trước khai theo kỳ năm: hãy chọn Kỳ báo cáo là năm. Kỳ 6 tháng chỉ dành cho hộ mới bắt đầu kinh doanh trong năm.':`Tờ khai 01/CNKD nộp theo ${need==='q'?'quý':'tháng'}. Hãy chọn Kỳ báo cáo là ${need==='q'?'quý':'tháng'} để lấy đúng số cần nhập.`);
   if(P.b>Date.now())warn.push(`${P.lb} chưa kết thúc, số liệu còn thay đổi.`);
-  const so=R.gr.map(g=>cp('Doanh thu: '+g.name,g.rev)).join('')+(tn?cp('Chi phí hợp lý (sổ S2c)',R.cost):'')+(I.mst?cp('Mã số thuế',I.mst,I.mst):'');
-  const chk=thap?[]:[`Đối chiếu số thuế hệ thống tính với số tạm tính của phần mềm: GTGT ${b(money(R.vat))}, TNCN ${b(money(R.pit))}. Nếu lệch, kiểm tra lại doanh thu và ngành nghề, số phải nộp lấy theo hệ thống thuế.`];
-  const prep=['Đối chiếu sổ trong phần mềm với hóa đơn, tiền mặt và sao kê ngân hàng. Cộng thêm doanh thu bán ngoài phần mềm nếu có.',`Bấm ${b('Tải PDF')} hoặc ${b('Tải Excel')} để lưu sổ của kỳ này.`,'Chuẩn bị tài khoản định danh VNeID hoặc tài khoản thuế điện tử, và điện thoại hoặc email đã đăng ký với cơ quan thuế để nhận mã OTP.'];
-  const web=thap?[
-    `Mở <a href="${TAX_LOGIN}" target="_blank" rel="noopener">Cổng dịch vụ công ngành Thuế ↗</a> và đăng nhập bằng VNeID hoặc tài khoản thuế điện tử.`,
-    `Vào ${b('Hộ, cá nhân kinh doanh')}, ở cột ${b('Chính thức')} bấm ${b('Tiếp tục')}.`,
-    `Chọn ${b('Thông báo doanh thu')} (mẫu 01/TKN-CNKD), rồi chọn ${b('Kê khai trực tuyến')}.`,
-    'Chọn cơ quan thuế nhận tờ khai, là nơi quản lý địa điểm kinh doanh.',
-    `Tích ô doanh thu năm từ 1 tỷ đồng trở xuống, chọn ${b('Người nộp thuế tự kê khai')}.`,
-    `Chọn kỳ tính thuế: ${b('Năm')} nếu hộ đã hoạt động từ trước, ${b('Kỳ 6 tháng')} nếu hộ mới ra kinh doanh trong năm. Bấm ${b('Tiếp tục')}.`,
-    `Tích hoạt động kinh doanh có phát sinh. Bán kính, lens là ${b('phân phối, cung cấp hàng hóa')}.`,
-    `Nhập doanh thu ở mục A, đúng dòng ngành nghề (hàng hóa là chỉ tiêu [09.1]). Mức đến 1 tỷ chỉ nhập doanh thu, không phải tự tính thuế.`,
-    `Các phần thuế tiêu thụ đặc biệt, tài nguyên, bảo vệ môi trường: để trống nếu không phát sinh, bấm ${b('Tiếp tục')}.`,
-    `Xem lại tờ khai, nhập mã captcha, bấm ${b('Tiếp tục')}, nhập mã OTP để nộp.`]:[
-    `Bấm ${b('Mở tờ khai 01/CNKD')} bên dưới và đăng nhập bằng VNeID hoặc tài khoản thuế điện tử. Nếu không vào thẳng tờ khai: vào ${b('Hộ, cá nhân kinh doanh')} > cột ${b('Chính thức')} > ${b('Tiếp tục')} > ${b('Kê khai đối với hộ, cá nhân kinh doanh')} > ${b('Kê khai trực tuyến')}.`,
-    `Chọn cơ quan thuế nơi nộp hồ sơ, bấm ${b('Tiếp tục')}.`,
-    `Chọn kỳ tính thuế${per==='q'?`: ${b(P.lb)}`:' đúng quý cần khai'}.`,
-    `Chọn đối tượng kê khai theo cách tính thuế TNCN: ${b(tn?'theo thu nhập tính thuế (doanh thu − chi phí)':'theo tỷ lệ % trên doanh thu')}.`,
-    `Nhập doanh thu tính thuế GTGT và TNCN theo từng ngành nghề. Bán kính, lens là ${b('phân phối, cung cấp hàng hóa')}.`,
-    tn?`Kèm bảng kê hàng tồn kho ${b('01/BK-HTK')}, lấy số từ sổ S2d. Nếu tờ khai hỏi chi phí, lấy số từ sổ S2c.`:'Phần doanh thu 1 tỷ/năm không tính thuế TNCN được hệ thống trừ. Xem lại đã trừ đúng chưa.',
-    'Lần khai đầu tiên phải khai số tài khoản ngân hàng, ví điện tử dùng để kinh doanh.',...chk,
-    `Xem lại tờ khai, nhập mã captcha, nhập mã OTP, bấm ${b('Tiếp tục')}. Màn hình báo "Thành công" là đã nộp.`];
-  const app=thap?[
-    `Mở ứng dụng ${b('eTax Mobile')}, đăng nhập.`,`Chọn ${b('Hộ, cá nhân kinh doanh')} > ${b('Chính thức')} > ${b('Tiếp tục')}.`,`Chọn ${b('Khai thuế')} > ${b('Thông báo doanh thu')} (doanh thu năm từ 1 tỷ trở xuống).`,
-    `Chọn kỳ tính thuế${per==='y'?`: ${b(P.lb)}`:''} và đối tượng: ${b('Hộ kinh doanh')}, hoặc ${b('Hộ kinh doanh mới ra kinh doanh')}.`,'Chọn hoạt động kinh doanh và nhập doanh thu thực tế của từng hoạt động.',`Kiểm tra lại, bấm ${b('Tiếp tục')} > ${b('Nộp tờ khai')}, nhập mã OTP và xác nhận.`]:[
-    `Mở ứng dụng ${b('eTax Mobile')}, đăng nhập.`,`Chọn ${b('Hộ, cá nhân kinh doanh')} > ${b('Chính thức')}.`,`Chọn ${b('Kê khai')} > ${b('Kê khai đối với hộ, cá nhân kinh doanh')}.`,
-    `Chọn kỳ kê khai${per==='q'?` (${b(P.lb)})`:' theo quý'}, đối tượng theo cách tính ${b(tn?'thu nhập tính thuế':'% doanh thu')} và địa điểm kinh doanh.`,
-    'Chọn ngành nghề và nhập doanh thu từng ngành.',tn?`Nhập bảng kê hàng tồn kho ${b('01/BK-HTK')}, lấy số từ sổ S2d. Nếu tờ khai hỏi chi phí, lấy số từ sổ S2c.`:'Xem lại phần trừ 1 tỷ/năm khi tính thuế TNCN.','Lần đầu: nhập số tài khoản ngân hàng dùng để kinh doanh.',...chk,`Bấm ${b('Nộp tờ khai')}, nhập mã OTP, chọn ${b('Xác nhận')}.`];
-  const after=[...(thap?[]:[`Nộp tiền thuế: trên eTax Mobile chọn ${b('Nộp thuế')} > ${b('Nộp thuế ngay')}, kiểm tra số tiền rồi chọn ngân hàng. Nộp cùng hạn với tờ khai để không bị tính tiền chậm nộp.`]),'Lưu lại thông báo tiếp nhận của cơ quan thuế cùng với sổ PDF của kỳ.',...(tn?[`Hết năm phải quyết toán thuế TNCN theo mẫu ${b('02/CNKD-TNCN-QTT')}.`]:[]),`Về ${b('Tổng quan')}, bấm ${b('Đã khai báo')} để tắt lời nhắc.`,'Nếu phát hiện khai sai, nộp tờ khai bổ sung trên cùng cổng này.'];
-  const ol=(a,s=1)=>`<ol start="${s}" style="margin:0;padding-left:24px;display:grid;gap:8px">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`,h=x=>`<h3 style="margin:18px 0 8px">${x}</h3>`;
-  const body=()=>{const st=taxGuideTab==='app'?app:web;return `<div style="display:flex;gap:10px;align-items:center"><h2 style="margin:0;flex:1">Hướng dẫn kê khai thuế</h2><button class="btn" data-close>Đóng</button></div>
-    <div class="muted" style="margin-top:6px">${esc(P.lb)} · ${esc(TAX_LV[C.st.lv])} · Mẫu ${mau}<br>Hạn nộp: ${b(thap?(/^h:.*-1$/.test(taxPer)?'chậm nhất 31/7 (hộ mới ra kinh doanh)':'chậm nhất 31/1 năm sau'):C.R>5e10?'ngày 20 tháng sau':'ngày cuối tháng đầu tiên của quý sau')}</div>
+  if(P.a<TAX_FROM)warn.push(`Phần mềm chỉ có đơn ${first?'từ '+fmtDate(first):'từ '+fmtDate(TAX_FROM)}. Phải cộng thêm doanh thu bán trước đó trong kỳ.`);
+  const kyNam=per==='h'?[`Loại kỳ tính thuế: ${b('Kỳ 6 tháng')}, ${b('Kỳ 6 tháng '+(taxPer.endsWith('-1')?'đầu':'cuối')+' năm')}. Năm: ${b(Y)}.`]:[`Loại kỳ tính thuế: ${b('Kỳ năm')}. Năm: ${b(Y)}.`,`Chỉ khi hộ mới bắt đầu kinh doanh trong năm ${Y}: chọn ${b('Kỳ 6 tháng')}, ${b('Kỳ 6 tháng cuối năm')}, và chỉ nhập doanh thu từ tháng 7.`];
+  const web=[
+    ['Đăng nhập',[`Bấm ${b('Mở trang kê khai')} ở cuối bảng này. Trang thuế chỉ cho mở 1 tab: nếu báo tài khoản đang dùng ở tab khác thì đóng tab kia rồi tải lại.`,`Bấm ${b('Đăng nhập')}, chọn 1 trong 2 cách: tài khoản ${b('Thuế điện tử')} (tên đăng nhập, mật khẩu, mã captcha) hoặc ${b('Định danh điện tử')} (VNeID).`,'Thấy tên mình ở góc phải là đăng nhập xong.']],
+    ['Mở đúng tờ khai '+mau,[`Nhìn tên tờ khai trên trang. Đúng ${b(mau)} và đang ở phần chọn kỳ thì sang bước 5.`,`Chưa đúng: bấm menu ${b('Thủ tục hành chính')}, ô Tờ khai chọn ${b(ten)}, bấm ${b('Tìm kiếm')}.`]],
+    ['Chọn thủ tục',[`Tìm dòng ${b('Khai thuế đối với hộ kinh doanh, cá nhân kinh doanh nộp thuế theo phương pháp kê khai')}.`,`Bấm biểu tượng thư mục ở cột ${b('Nộp hồ sơ')}, cuối dòng đó.`]],
+    ['Chọn hình thức nộp hồ sơ',[`Ô Chọn tờ khai: chọn ${b(mau)}, bấm ${b('Tiếp tục')}.`,`Chọn ${b('Kê khai trực tuyến')} (không chọn Nộp XML), bấm ${b('Tiếp tục')}.`]],
+    ['Chọn kỳ tính thuế',[`Đối tượng kê khai: ${b('NNT tự kê khai')}.`,`Loại tờ khai: ${b('Tờ khai chính thức')}.`,...(thap?kyNam:[`Kỳ tính thuế: ${per===need?b(P.lb):'đúng '+(need==='q'?'quý':'tháng')+' cần khai'}.`,`Cách tính thuế TNCN: ${b(tn?'theo thu nhập tính thuế (doanh thu − chi phí)':'theo tỷ lệ % trên doanh thu')}.`]),`Bấm ${b('Tiếp tục')}.`]],
+    ['Chọn hoạt động kinh doanh',[`Tích dòng 1: ${b('có địa điểm kinh doanh cố định')} (bán tại cửa hàng).`,...(ec?[`Tích thêm dòng 2: ${b('nền tảng thương mại điện tử')}, vì phần mềm có doanh thu Shopee.`]:[`Chỉ tích dòng 2 (nền tảng thương mại điện tử) nếu có bán trên Shopee, TikTok. Trong kỳ này phần mềm không có đơn Shopee.`]),`Các dòng khác để trống nếu không làm. Bấm ${b('Tiếp tục')}.`]],
+    ['Nhập doanh thu',[`Tổng doanh thu ${esc(P.lb.toLowerCase())} theo phần mềm: ${b(money(R.rev))}. Đối chiếu với Sổ sách thuế trước khi nhập.`,`Dòng ${b('Phân phối, cung cấp hàng hóa')} của mục có địa điểm kinh doanh cố định: ${cp(hang-ec)}`,...(dv?[`Dòng ${b('Dịch vụ')} của mục có địa điểm kinh doanh cố định: ${cp(dv)}`]:[]),...(ec?[`Dòng hàng hóa của mục nền tảng thương mại điện tử (Shopee): ${cp(ec)}`]:[]),
+      thap?`Nhập số đó vào cột ${b('Tổng doanh thu (2)')} của phần thuế GTGT, và vào ô ${b('doanh thu chịu thuế TNCN (6)')} nếu trang hỏi. Các cột còn lại trang tự tính hoặc để trống.`:'Nhập số đó vào cột doanh thu của phần thuế GTGT và phần thuế TNCN. Các cột thuế trang tự tính.',
+      ...(ec?[`Sàn đã trừ thuế của đơn bán trên sàn: nhập số thuế đó vào ${thap?`cột ${b('(11)')} và ${b('(12)')}`:'cột thuế đã khấu trừ'}, lấy trong báo cáo thuế của sàn.`]:[]),
+      ...(thap?[]:[`Đối chiếu số thuế trang tính với số tạm tính của phần mềm: GTGT ${b(money(R.vat))}, TNCN ${b(money(R.pit))}. Nếu lệch, kiểm tra lại doanh thu, ngành nghề${tn?'':' và phần trừ 1 tỷ/năm'}. Số phải nộp lấy theo trang thuế.`]),`Bấm ${b('Tiếp tục')}.`]],
+    ['Các thông tin khác',['Cửa hàng kính thường không có thuế tiêu thụ đặc biệt, tài nguyên, phí bảo vệ môi trường: không tích ô nào.',...(thap?[]:['Lần khai đầu tiên: khai số tài khoản ngân hàng, ví điện tử dùng để kinh doanh.']),...(tn?[`Kèm bảng kê hàng tồn kho ${b('01/BK-HTK')}, lấy số từ sổ S2d. Nếu trang hỏi chi phí, lấy số từ sổ S2c: ${cp(R.cost)}`]:[]),`Bấm ${b('Tiếp tục')}.`]],
+    ['Kiểm tra và ký nộp',[`Soát lại: tên hộ, mã số thuế${I.mst?' '+b(esc(I.mst)):''}, kỳ ${esc(P.lb.toLowerCase())}, tổng doanh thu. Sai thì bấm ${b('Quay lại')} để sửa.`,`Nhập ${b('Mã captcha')} như trong hình, bấm ${b('Ký và nộp')}.`]],
+    ['Nhập mã OTP để hoàn tất',['Mã gửi về số điện thoại hoặc email đã đăng ký với cơ quan thuế, chỉ dùng được khoảng 2 phút.',`Nhập vào ô ${b('Nhập mã OTP')}, bấm ${b('Tiếp tục')}. Không nhận được thì bấm ${b('Gửi lại mã OTP')}.`,'Chưa thấy thông báo nộp thành công thì chưa xong, đừng thoát trang. Lưu lại thông báo tiếp nhận.',`Xem lại tờ đã nộp: menu ${b('Tra cứu hồ sơ')}, mục ${b('Hồ sơ đã nộp')}.`,...(thap?[]:[`Nộp tiền thuế: trên eTax Mobile chọn ${b('Nộp thuế')}, ${b('Nộp thuế ngay')}, cùng hạn với tờ khai.`]),...(tn?[`Hết năm phải quyết toán thuế TNCN theo mẫu ${b('02/CNKD-TNCN-QTT')}.`]:[]),`Sau đó về ${b('Tổng quan')} của phần mềm bấm ${b('Đã khai báo')} để ẩn lời nhắc.`]]];
+  const app=[
+    ['Đăng nhập',[`Mở ứng dụng ${b('eTax Mobile')}, đăng nhập bằng tài khoản thuế hoặc VNeID.`]],
+    ['Chọn chức năng',[`Chọn ${b('Hộ, cá nhân kinh doanh')}, ${b('Chính thức')}, ${b('Tiếp tục')}.`,thap?`Chọn ${b('Khai thuế')}, ${b('Thông báo doanh thu')} (doanh thu năm từ 1 tỷ trở xuống).`:`Chọn ${b('Kê khai')}, ${b('Kê khai đối với hộ, cá nhân kinh doanh')}.`]],
+    ['Chọn kỳ và đối tượng',[`Kỳ tính thuế: ${per===need||per==='h'&&thap?b(P.lb):'đúng kỳ cần khai'}.`,thap?`Đối tượng: ${b('Hộ kinh doanh')}, hoặc ${b('Hộ kinh doanh mới ra kinh doanh')}.`:`Đối tượng theo cách tính thuế TNCN: ${b(tn?'thu nhập tính thuế':'tỷ lệ % trên doanh thu')}. Chọn địa điểm kinh doanh.`]],
+    ['Nhập doanh thu',[`Phân phối, cung cấp hàng hóa${ec?' tại cửa hàng':''}: ${cp(hang-ec)}`,...(ec?[`Hàng hóa bán trên Shopee: ${cp(ec)}`]:[]),...(dv?[`Dịch vụ: ${cp(dv)}`]:[]),...(thap?[]:['Lần đầu: nhập số tài khoản ngân hàng dùng để kinh doanh.',`So với số thuế tạm tính: GTGT ${b(money(R.vat))}, TNCN ${b(money(R.pit))}.`]),...(tn?[`Kèm bảng kê hàng tồn kho ${b('01/BK-HTK')}, lấy số từ sổ S2d.`]:[])]],
+    ['Nộp tờ khai',[`Kiểm tra lại, bấm ${b('Nộp tờ khai')}, nhập mã OTP và xác nhận.`,...(thap?[]:[`Chọn ${b('Nộp thuế')}, ${b('Nộp thuế ngay')} để nộp tiền.`]),`Về ${b('Tổng quan')} của phần mềm bấm ${b('Đã khai báo')}.`]]];
+  const kk=()=>key+'|'+taxGuideTab,cur=()=>taxGuideTab==='app'?app:web;
+  const body=()=>{const st=cur(),on=taxTicks()[kk()]||[],n=st.filter((_,i)=>on.includes(i)).length;return `<div style="display:flex;gap:10px;align-items:flex-start"><h2 style="margin:0;flex:1">Các bước kê khai thuế ${esc(P.lb.toLowerCase())}</h2><button class="btn" data-close>Đóng</button></div>
+    <div class="muted" style="margin-top:6px">Tờ khai ${mau}. Hạn theo quy định: ${b(taxDeadline(taxPer,C.R))}. Để bảng này mở, làm từng bước bên trang thuế rồi tích vào đây.</div>
     ${warn.map(w=>`<div class="banner" style="margin:12px 0 0">${esc(w)}</div>`).join('')}
-    ${h('Số liệu cần nhập')}<div style="border-bottom:1px solid var(--line)">${so}</div><div class="small muted" style="margin-top:6px">Chỉ gồm đơn hoàn thành trong phần mềm.</div>
-    ${h('Chuẩn bị')}${ol(prep)}
-    ${h('Kê khai và nộp')}<div class="chips" style="margin-bottom:10px"><button class="chip${taxGuideTab==='web'?' on':''}" data-gt="web">Trên trang web</button><button class="chip${taxGuideTab==='app'?' on':''}" data-gt="app">Trên eTax Mobile</button></div>${ol(st,prep.length+1)}
-    ${taxGuideTab==='web'?`<a class="btn pri" style="margin-top:12px" href="${thap?TAX_LOGIN:TAX_WEB}" target="_blank" rel="noopener">${thap?'Mở Cổng dịch vụ công ngành Thuế':'Mở tờ khai 01/CNKD'}</a>`:''}
-    ${h('Sau khi nộp')}${ol(after,prep.length+st.length+1)}
-    <div class="small muted" style="margin-top:16px">Áp dụng cho hộ kinh doanh. Tên nút trên cổng thuế có thể thay đổi. Vướng mắc hãy hỏi cơ quan thuế quản lý hoặc kế toán.</div>`};
-  modal('<div id="tgB"></div>',{wide:true,onMount:(m,close)=>{const x=$('#tgB',m),draw=()=>{x.innerHTML=body();$$('[data-close]',x).forEach(q=>q.onclick=close);$$('[data-gt]',x).forEach(q=>q.onclick=()=>{taxGuideTab=q.dataset.gt;draw()});
-    $$('[data-cp]',x).forEach(q=>q.onclick=async()=>{try{await navigator.clipboard.writeText(q.dataset.cp);toast('Đã chép '+q.dataset.cp)}catch(e){toast('Không chép được, hãy nhập tay: '+q.dataset.cp)}})};draw()}});
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 4px"><div class="chips" style="flex:1"><button class="chip${taxGuideTab==='web'?' on':''}" data-gt="web">Trên trang web</button><button class="chip${taxGuideTab==='app'?' on':''}" data-gt="app">Trên eTax Mobile</button></div><span class="small muted" role="status">Đã xong ${n}/${st.length} bước</span>${n?'<button class="btn sm" id="tgClr">Bỏ tích</button>':''}</div>
+    ${st.map(([h,a],i)=>{const k=on.includes(i);return `<section style="border-top:1px solid var(--line);padding:12px 0"><label style="display:flex;gap:10px;align-items:center;cursor:pointer;min-height:28px"><input type="checkbox" data-tk="${i}"${k?' checked':''} style="width:20px;height:20px;flex:none;margin:0"><b${k?' class="muted"':''}>Bước ${i+1}. ${esc(h)}</b></label><ul style="margin:8px 0 0 30px;padding-left:18px;display:grid;gap:6px${k?';opacity:.55':''}">${a.map(x=>`<li>${x}</li>`).join('')}</ul></section>`}).join('')}
+    ${taxGuideTab==='web'?`<a class="btn pri" style="margin-top:4px" href="${TAX_WEB}" target="_blank" rel="noopener">Mở trang kê khai</a>`:''}
+    <div class="small muted" style="margin-top:14px">Áp dụng cho hộ kinh doanh. Trang thuế có thể đổi tên nút. Vướng mắc hãy hỏi cơ quan thuế quản lý hoặc kế toán.</div>`};
+  modal('<div id="tgB"></div>',{wide:true,onMount:(m,close)=>{const x=$('#tgB',m),set=a=>{const o=taxTicks();o[kk()]=a;const ks=Object.keys(o);ks.slice(0,-12).forEach(k=>delete o[k]);taxSet('eyevina_tax_steps',JSON.stringify(o))},draw=f=>{x.innerHTML=body();
+    $$('[data-close]',x).forEach(q=>q.onclick=close);$$('[data-gt]',x).forEach(q=>q.onclick=()=>{taxGuideTab=q.dataset.gt;draw()});
+    $$('[data-tk]',x).forEach(q=>q.onchange=()=>{const i=+q.dataset.tk,a=(taxTicks()[kk()]||[]).filter(v=>v!==i);if(q.checked)a.push(i);set(a);draw(i)});
+    const c=$('#tgClr',x);c&&(c.onclick=()=>{set([]);draw()});if(f!=null){const q=$(`[data-tk="${f}"]`,x);q&&q.focus({preventScroll:true})}
+    $$('[data-cp]',x).forEach(q=>q.onclick=async()=>{try{await navigator.clipboard.writeText(q.dataset.cp);toast('Đã sao chép '+q.dataset.cp)}catch(e){toast('Không sao chép được, hãy nhập tay: '+q.dataset.cp)}})};draw()}});
 }
 async function viewTaxBooks(el){
   if(!isTaxAdmin()){el.innerHTML='<div class="empty">Chỉ tài khoản Admin xem được sổ sách thuế.</div>';return}
