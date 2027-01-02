@@ -739,7 +739,7 @@ function viewDashboard(el){
    - trên 10 tỷ: ngày 30 hằng tháng, cho tháng đó (tháng 2: ngày cuối tháng)
    Mức doanh thu = số lớn hơn giữa năm trước và năm nay, để đầu năm không bị tụt mức. Lựa chọn mức và "Đã khai báo" lưu trên từng máy. */
 const TAX_FROM=new Date(2026,11,28).getTime();   // ngày bắt đầu dùng phần mềm: không nhắc các kỳ trước đó
-const TAX_WEB='https://dichvucong.gdt.gov.vn';   // Cổng dịch vụ công của ngành Thuế
+const TAX_WEB='https://dichvucong.gdt.gov.vn/tthc/tk01-cnkd-hkd/thong-tin-chung';   // Cổng dịch vụ công ngành Thuế, tờ khai 01/CNKD
 const TAX_LV={thap:'Đến 1 tỷ/năm',vua:'Trên 1 tỷ đến 10 tỷ/năm',cao:'Trên 10 tỷ/năm'};
 const taxGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},taxSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const taxRev=(a,b)=>S.orders.reduce((s,o)=>o.status==='done'&&o.date>=a&&o.date<b?s+(o.total||0):s,0);
