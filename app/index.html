@@ -734,7 +734,7 @@ function viewDashboard(el){
 
 /* ============ Nhắc khai báo thuế (Tổng quan, chỉ Admin) ============
    Mốc nhắc do chủ shop đặt (31/12/2026), theo tổng doanh thu năm của MỌI chi nhánh, chỉ tính đơn hoàn thành:
-   - đến 1 tỷ: ngày 1/1 (cho cả năm trước) và 1/7 (cho 6 tháng đầu năm)
+   - đến 1 tỷ: ngày 1/1 (cho 6 tháng cuối năm trước) và 1/7 (cho 6 tháng đầu năm)
    - trên 1 tỷ đến 10 tỷ: ngày 1 hằng tháng, cho tháng trước đó
    - trên 10 tỷ: ngày 30 hằng tháng, cho tháng đó (tháng 2: ngày cuối tháng)
    Mức doanh thu = số lớn hơn giữa năm trước và năm nay, để đầu năm không bị tụt mức. Lựa chọn mức và "Đã khai báo" lưu trên từng máy. */
@@ -748,7 +748,7 @@ const taxLevel=v=>v>1e10?'cao':v>1e9?'vua':'thap';
 /* Các mốc nhắc quanh thời điểm now: {at, name, a, b} – a..b là kỳ cần khai báo */
 function taxMarks(lv,now){
   const y=now.getFullYear(),m=now.getMonth(),T=(Y,M,D)=>new Date(Y,M,D).getTime(),r=[];
-  if(lv==='thap')for(let Y=y-1;Y<=y+1;Y++){r.push({at:T(Y,0,1),name:'cả năm '+(Y-1),a:T(Y-1,0,1),b:T(Y,0,1)},{at:T(Y,6,1),name:'6 tháng đầu năm '+Y,a:T(Y,0,1),b:T(Y,6,1)})}
+  if(lv==='thap')for(let Y=y-1;Y<=y+1;Y++){r.push({at:T(Y,0,1),name:'6 tháng cuối năm '+(Y-1),a:T(Y-1,6,1),b:T(Y,0,1)},{at:T(Y,6,1),name:'6 tháng đầu năm '+Y,a:T(Y,0,1),b:T(Y,6,1)})}
   else for(let i=-2;i<=2;i++){const f=new Date(y,m+i,1),Y=f.getFullYear(),M=f.getMonth();
     if(lv==='vua'){const p=new Date(Y,M-1,1);r.push({at:T(Y,M,1),name:`tháng ${p.getMonth()+1}/${p.getFullYear()}`,a:p.getTime(),b:T(Y,M,1)})}
     else r.push({at:T(Y,M,Math.min(30,new Date(Y,M+1,0).getDate())),name:`tháng ${M+1}/${Y}`,a:T(Y,M,1),b:T(Y,M+1,1)})}
@@ -758,13 +758,13 @@ function taxState(now=new Date()){
   const y=now.getFullYear(),rev=taxYear(y),prev=taxYear(y-1),pick=taxGet('eyevina_tax_lv'),lv=TAX_LV[pick]?pick:taxLevel(Math.max(rev,prev));
   const ms=taxMarks(lv,now),t=now.getTime(),past=ms.filter(x=>x.at<=t&&x.at>=TAX_FROM).pop()||null;
   const key=past?lv+past.at:'';
-  return {y,rev,prev,lv,auto:!TAX_LV[pick],due:past&&!taxGet('eyevina_tax_done').split(',').includes(key)?past:null,key,next:ms.find(x=>x.at>t)};
+  return {y,rev,prev,lv,auto:!TAX_LV[pick],due:past&&!taxGet('eyevina_tax_done').split(',').includes(key)?past:null,past,key,next:ms.find(x=>x.at>t)};
 }
 function taxCard(){
   if(SERVER&&!(ME&&ME.role==='admin'))return '';
   const x=taxState(),d=t=>{const v=new Date(t);return `${v.getDate()}/${v.getMonth()+1}/${v.getFullYear()}`};
   return `<div id="taxBox">${x.due?`<div class="banner" role="status"><span class="grow"><b>Đến hạn khai báo thuế ${esc(x.due.name)}</b><br>Doanh thu trong kỳ: ${money(taxRev(x.due.a,x.due.b))} · Nhắc từ ngày ${d(x.due.at)}</span><a class="btn sm pri" href="${TAX_WEB}" target="_blank" rel="noopener">Vào kê khai</a><button class="btn sm" id="taxDone">Đã khai báo</button></div>`:''}
-  <div class="card" style="margin-bottom:16px;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Khai báo thuế</b><div class="small muted">Lần nhắc tới: <b>${d(x.next.at)}</b> (${esc(x.next.name)})</div><div class="small muted">Doanh thu ${x.y}: ${money(x.rev)}${x.prev?` · ${x.y-1}: ${money(x.prev)}`:''} · mọi chi nhánh, đơn hoàn thành${S.orders.length>=3000?' trong 3.000 đơn gần nhất':''}</div></div>
+  <div class="card" style="margin-bottom:16px;display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Khai báo thuế</b>${x.past?`<div class="small">Kỳ cần khai: <b>${esc(x.past.name)}</b> (nhắc từ ${d(x.past.at)})${x.due?'':' · đã khai báo'}</div>`:''}<div class="small muted">Lần nhắc tới: <b>${d(x.next.at)}</b> (${esc(x.next.name)})</div><div class="small muted">Doanh thu ${x.y-1}: ${money(x.prev)} · ${x.y}: ${money(x.rev)} · mọi chi nhánh, đơn hoàn thành${S.orders.length>=3000?' trong 3.000 đơn gần nhất':''}</div></div>
   <label class="small" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">Mức doanh thu <select id="taxLv" style="width:auto"><option value="">Tự động${x.auto?': '+TAX_LV[x.lv].toLowerCase():''}</option>${Object.keys(TAX_LV).map(k=>`<option value="${k}"${!x.auto&&x.lv===k?' selected':''}>${TAX_LV[k]}</option>`).join('')}</select></label><a class="btn sm" href="#so-thue">Sổ sách thuế</a>${x.due?'':`<a class="btn sm" href="${TAX_WEB}" target="_blank" rel="noopener">Vào kê khai</a>`}</div></div>`;
 }
 function bindTaxCard(el){
